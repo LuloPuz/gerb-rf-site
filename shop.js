@@ -318,7 +318,7 @@
     try{
       const response=await fetch('/api/account/profile',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
       if(current!==fillGeneration)return;
-      if(response.status===401){note.textContent='Можно оформить заказ без регистрации.';return;}
+      if(response.status===401){const link=document.createElement('a');link.href='account.html';link.textContent='Войти в личный кабинет';link.style.textDecoration='underline';note.replaceChildren('Можно оформить заказ без регистрации. ',link,' до отправки заявки, чтобы отслеживать статус.');return;}
       if(!response.ok)throw Error();
       const p=await response.json();
       if(current!==fillGeneration)return;
@@ -329,7 +329,7 @@
       const saved=document.querySelector('[data-saved-addresses]');
       saved.replaceChildren(new Option('Выбрать сохранённый адрес',''));
       p.addresses.filter(x=>typeof x==='string').forEach(x=>saved.add(new Option(x,x)));
-      saved.hidden=p.addresses.length<2;
+      saved.hidden=p.addresses.length<2;form.dispatchEvent(new Event('delivery-sync'));
     }catch{if(current===fillGeneration)note.textContent='Не удалось загрузить профиль. Можно заполнить данные вручную.';}
   }
   // Same random request key for identical retry; no contact values stored locally.
@@ -353,7 +353,11 @@
   function initCheckout(){
     const form=document.querySelector('[data-checkout-form]');if(!form)return;
     const submit=form.querySelector('.checkout-submit'),cancel=document.querySelector('[data-checkout-cancel]'),saved=document.querySelector('[data-saved-addresses]');
-    saved.addEventListener('change',()=>{if(saved.value)form.elements.address.value=saved.value;});
+    const addressField=form.querySelector('.address-field'),address=form.elements.address,delivery=form.elements.delivery;
+    const syncDelivery=()=>{const needsAddress=delivery.value==='Доставка транспортной компанией';addressField.hidden=!needsAddress;address.required=needsAddress;};
+    delivery.addEventListener('change',syncDelivery);form.addEventListener('delivery-sync',syncDelivery);
+    form.addEventListener('reset',()=>queueMicrotask(syncDelivery));syncDelivery();
+    saved.addEventListener('change',()=>{if(saved.value)address.value=saved.value;});
     cancel.addEventListener('click',()=>{if(busy)return;++fillGeneration;document.querySelector('[data-checkout-panel]').hidden=true;const open=document.querySelector('[data-open-checkout]');if(open){open.hidden=false;open.focus({preventScroll:true});requestAnimationFrame(()=>scrollCartSection(open.closest('[data-cart-summary]')));}});
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(busy)return;
@@ -368,7 +372,7 @@
         if(old){if(old.expectedPrice!==expectedPrice||old.quantity+quantity>100){status('Обновите количество или цену товара в корзине.');return;}old.quantity+=quantity;}
         else lines.set(key,{sku,size,quantity,expectedPrice});
       }
-      const payload={name:get('name'),phone:normalizePhone(get('phone')),email:get('email')||null,organization:get('organization'),inn:get('inn'),address:get('address'),delivery:get('delivery'),comment:get('comment').replace(/\r?\n/g,' '),items:[...lines.values()].sort((a,b)=>(a.sku+'|'+a.size).localeCompare(b.sku+'|'+b.size))};
+      const payload={name:get('name'),phone:normalizePhone(get('phone')),email:get('email')||null,organization:get('organization'),inn:get('inn'),address:get('delivery')==='Доставка транспортной компанией'?get('address'):'',delivery:get('delivery'),comment:get('comment').replace(/\r?\n/g,' '),items:[...lines.values()].sort((a,b)=>(a.sku+'|'+a.size).localeCompare(b.sku+'|'+b.size))};
       if(!payload.name||!/^\+[1-9][0-9]{6,14}$/.test(payload.phone)||!/^(?:[0-9]{10}|[0-9]{12})?$/.test(payload.inn)){status('Проверьте имя, телефон и ИНН.');return;}
       const snapshot=JSON.stringify(items);
       busy=true;++fillGeneration;
