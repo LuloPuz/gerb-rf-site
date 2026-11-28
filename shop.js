@@ -312,24 +312,24 @@
   async function fillCheckout(){
     const form=document.querySelector('[data-checkout-form]');if(!form||busy)return;
     const current=++fillGeneration,note=document.querySelector('[data-checkout-identity]');
-    if(!canonical){note.textContent='Оформление доступно только на gerbrf.ru.';return;}
-    note.textContent='Проверяем личный кабинет…';
+    note.hidden=true;note.textContent='';
+    if(!canonical){note.textContent='Оформление доступно только на gerbrf.ru.';note.hidden=false;return;}
     try{
       const response=await fetch('/api/account/profile',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
       if(current!==fillGeneration)return;
-      if(response.status===401){const link=document.createElement('a');link.href='account.html';link.textContent='Войти в личный кабинет';link.style.textDecoration='underline';note.replaceChildren('Можно оформить заказ без регистрации. ',link,' до отправки заявки, чтобы отслеживать статус.');return;}
+      if(response.status===401)return;
       if(!response.ok)throw Error();
       const p=await response.json();
       if(current!==fillGeneration)return;
       if(typeof p.name!=='string'||!Array.isArray(p.addresses)||typeof p.registrationComplete!=='boolean')throw Error();
       const values={name:p.name,phone:p.contactPhone,email:p.contactEmail,organization:p.organization,inn:p.inn,address:p.addresses[0]};
       Object.entries(values).forEach(([k,v])=>{if(typeof v==='string'&&!form.elements[k].value)form.elements[k].value=v;});
-      note.textContent='Вы вошли в личный кабинет. Заказ будет доступен в разделе «Мои заказы».';
+      const org=form.querySelector('[data-checkout-org]');if(org&&(form.elements.organization.value||form.elements.inn.value))org.open=true;
       const saved=document.querySelector('[data-saved-addresses]');
       saved.replaceChildren(new Option('Выбрать сохранённый адрес',''));
       p.addresses.filter(x=>typeof x==='string').forEach(x=>saved.add(new Option(x,x)));
       saved.hidden=p.addresses.length<2;form.dispatchEvent(new Event('delivery-sync'));
-    }catch{if(current===fillGeneration)note.textContent='Не удалось загрузить профиль. Можно заполнить данные вручную.';}
+    }catch{if(current===fillGeneration){note.textContent='Не удалось загрузить сохранённые данные. Заполните поля вручную.';note.hidden=false;}}
   }
   // Same random request key for identical retry; no contact values stored locally.
   const attemptKey='derzhava_order_attempt_v2';
@@ -355,7 +355,8 @@
     const addressField=form.querySelector('.address-field'),address=form.elements.address,delivery=form.elements.delivery;
     const syncDelivery=()=>{const needsAddress=delivery.value==='Доставка транспортной компанией';addressField.hidden=!needsAddress;address.required=needsAddress;};
     delivery.addEventListener('change',syncDelivery);form.addEventListener('delivery-sync',syncDelivery);
-    form.addEventListener('reset',()=>queueMicrotask(syncDelivery));syncDelivery();
+    form.addEventListener('reset',()=>queueMicrotask(()=>{syncDelivery();const org=form.querySelector('[data-checkout-org]');if(org)org.open=false;}));syncDelivery();
+    form.addEventListener('invalid',event=>{const org=event.target.closest?.('[data-checkout-org]');if(org)org.open=true;},true);
     saved.addEventListener('change',()=>{if(saved.value)address.value=saved.value;});
     cancel.addEventListener('click',()=>{if(busy)return;++fillGeneration;document.querySelector('[data-checkout-panel]').hidden=true;const open=document.querySelector('[data-open-checkout]');if(open){open.hidden=false;open.focus({preventScroll:true});requestAnimationFrame(()=>scrollCartSection(open.closest('[data-cart-summary]')));}});
     form.addEventListener('submit',async event=>{
