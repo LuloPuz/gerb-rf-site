@@ -170,7 +170,7 @@ function paymentPreparation(o){
  const panel=node('details',undefined,'sa-payment-prep');
  panel.append(node('summary','Подготовить оплату'));
  const body=node('div',undefined,'sa-payment-prep-body');
- body.append(node('p','Подготовка суммы для платёжной ссылки Точка Банка или счёта. Это расчёт, а не выставленный счёт.','sa-note'));
+ body.append(node('p','Подготовка суммы для оплаты заказа или выставления счёта. Это расчёт, а не выставленный счёт.','sa-note'));
  const grid=node('div',undefined,'sa-payment-grid');
  const goods=node('div',undefined,'sa-payment-value');goods.append(node('span','Стоимость товаров'),node('strong',money(o.total)));
  const deliveryLabel=node('label',undefined,'sa-payment-value');deliveryLabel.append(node('span','Согласованная доставка, ₽'));
@@ -193,7 +193,7 @@ function paymentPreparation(o){
 }
 function renderOrders(){
  const q=$('[data-order-search]').value.trim().toLowerCase(),status=$('[data-order-filter]').value;
- const list=orders.filter(o=>(!status||o.status===status)&&(!q||[o.number,o.customer?.name,o.customer?.phone,o.customer?.organization].join(' ').toLowerCase().includes(q)));
+ const list=orders.filter(o=>(!status||o.status===status)&&(!q||[o.number,'ДРЖ-'+o.number,o.customer?.name,o.customer?.phone,o.customer?.email,o.customer?.organization,...(o.items||[]).map(i=>i.sku)].join(' ').toLowerCase().includes(q)));
  const target=$('[data-orders]');target.replaceChildren();
  if(!list.length){target.append(node('p',orders.length?'Среди загруженных заказов ничего не найдено.':'Заказов пока нет.','sa-empty'));return;}
  for(const o of list){
@@ -207,6 +207,10 @@ function renderOrders(){
   for(const i of o.items||[]){const item=node('div',undefined,'sa-item');item.append(node('strong',i.title),node('p',[i.sku,i.size,i.finish].filter(Boolean).join(' · '),'sa-note'),node('p',i.quantity+' шт. × '+money(i.price)));details.append(item);}
   if(o.history?.length){details.append(node('h3','История статусов'));for(const h of o.history)details.append(node('p',date(h.at)+' · '+h.status,'sa-note'));}
   card.append(details);
+  const quick=node('div',undefined,'sa-order-contact');
+  if(o.customer?.name)quick.append(node('strong',o.customer.name));
+  for(const [value,scheme] of [[o.customer?.phone,'tel:'],[o.customer?.email,'mailto:']]){if(typeof value!=='string'||!value)continue;const a=node('a',value);a.href=scheme+value;quick.append(a);}
+  if(quick.childNodes.length)head.after(quick);
   if(['Подтверждён','Ожидает оплаты'].includes(o.status))card.append(paymentPreparation(o));
   const available=transitions[o.status]||[];
   if(available.length){
