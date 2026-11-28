@@ -117,6 +117,7 @@
   const ordersStatus=find('[data-orders-status]');
   const ordersMore=find('[data-orders-more]');
   const ordersRetry=find('[data-orders-retry]');
+  const ordersRefresh=find('[data-orders-refresh]');
   let orderGeneration=0, ordersBusy=false, ordersLoaded=false, nextBefore=null;
   let completing = false;
   let selectedTab = 'orders';
@@ -309,7 +310,7 @@
     profileTitle.textContent = value ? 'Завершите регистрацию' : 'Мои данные';
     profileIntro.textContent = value
       ? 'Укажите имя и телефон для связи по заказам. Пока сайт тестируется, используйте вымышленные данные.'
-      : 'Личные данные, реквизиты и адреса доставки. В тестовом режиме используйте вымышленные данные.';
+      : 'Личные данные, реквизиты и адреса доставки.';
     extras.forEach(el => el.hidden = value);
     saveButton.textContent = value ? 'Завершить регистрацию' : 'Сохранить изменения';
     selectTab(value ? 'profile' : selectedTab);
@@ -488,7 +489,7 @@
     }
   });
   function clearOrders(){
-    orderGeneration++;ordersBusy=false;ordersLoaded=false;nextBefore=null;
+    orderGeneration++;ordersBusy=false;ordersLoaded=false;nextBefore=null;if(ordersRefresh)ordersRefresh.disabled=false;
     ordersList.replaceChildren();ordersMore.hidden=true;ordersRetry.hidden=true;
     ordersStatus.textContent='Загружаем заказы…';
   }
@@ -502,29 +503,51 @@
       o.items.length<=50&&o.items.every(i=>i&&typeof i.title==='string'&&typeof i.sku==='string'&&
         typeof i.size==='string'&&typeof i.finish==='string'&&Number.isInteger(i.quantity)&&i.quantity>0&&Number.isSafeInteger(i.price)&&i.price>0);
   }
+  const orderStages=['Новая заявка','Подтверждён','Ожидает оплаты','В производстве','Отправлен','Получен'];
+  const orderLabels=['Заявка','Согласование','Оплата','Изготовление','Отправка','Получение'];
+  const orderMessages={'Новая заявка':'Менеджер уточнит наличие, сроки и стоимость доставки.','Подтверждён':'Заказ подтверждён. Условия оплаты согласовываются с менеджером.','Ожидает оплаты':'Свяжитесь с менеджером, чтобы получить согласованные реквизиты или ссылку на оплату.','В производстве':'Заказ находится в производстве или подготовке к отправке.','Отправлен':'Заказ отправлен. Информацию о доставке можно уточнить у менеджера.','Получен':'Заказ завершён.','Отменён':'Заказ отменён. Если остались вопросы, свяжитесь с нами.'};
+  function orderProgress(o){
+    const wrap=node('div','order-progress');
+    const current=orderStages.indexOf(o.status);
+    if(current>=0){
+      const track=node('ol','order-progress-track');
+      track.setAttribute('aria-label','Этапы заказа');
+      orderLabels.forEach((label,index)=>{
+        const li=node('li',index===current?'is-current':index<current?'is-past':'');
+        if(index===current)li.setAttribute('aria-current','step');
+        li.append(node('span','order-progress-dot',String(index+1)),node('span','order-progress-label',label));track.append(li);
+      });wrap.append(track);
+    }
+    wrap.append(node('p','order-progress-note',orderMessages[o.status]||'Актуальный статус указан выше.'));
+    return wrap;
+  }
   function renderOrder(o){
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
     info.append(node('h3','','Заказ ДРЖ-'+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
-    head.append(info,node('span','server-order-status',o.status));card.append(head);
+    const badge=node('span','server-order-status',o.status);badge.dataset.stage=String(orderStages.indexOf(o.status));head.append(info,badge);card.append(head,orderProgress(o));
     o.items.forEach(i=>{
       const row=node('div','server-order-item'),details=node('div','');
       details.append(node('strong','',i.title),node('p','server-order-meta',[i.sku?'Арт. '+i.sku:'',i.size,i.finish].filter(Boolean).join(' · ')),node('p','server-order-meta',i.quantity+' шт. × '+rub(i.price)));
       try{
         const url=new URL(i.image,location.href);
-        if(i.image&&url.origin===location.origin&&/\.(png|jpe?g|webp)$/i.test(url.pathname)){
-          const img=node('img','server-order-image');img.src=url.pathname+url.search;img.alt='';img.loading='lazy';row.append(img);
+        if(i.image&&url.origin===location.origin&&(/\.(png|jpe?g|webp)$/i.test(url.pathname)||(url.pathname==='/api/catalog/photo'&&/^[0-9a-f-]{36}$/.test(url.searchParams.get('id')||'')))){
+          const img=node('img','server-order-image');if(url.pathname==='/api/catalog/photo')url.searchParams.set('width','640');img.src=url.pathname+url.search;img.alt='';img.loading='lazy';img.addEventListener('error',()=>img.remove(),{once:true});row.append(img);
         }
       }catch{}
       row.append(details,node('strong','server-order-price',rub(i.quantity*i.price)));card.append(row);
     });
     const total=node('div','server-order-total');total.append(node('span','','Стоимость товаров'),node('strong','',rub(o.total)));card.append(total);
+    const actions=node('div','order-customer-actions'),copy=node('button','account-signout','Копировать номер'),contact=node('a','account-signout','Связаться по заказу');copy.type='button';
+    const feedback=node('span','server-order-meta','');feedback.setAttribute('role','status');
+    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('ДРЖ-'+o.number);feedback.textContent='Номер скопирован';}catch{feedback.textContent='Номер: ДРЖ-'+o.number;}});
+    contact.href='payment-delivery.html#contacts';actions.append(copy,contact,feedback);card.append(actions);
     return card;
   }
   async function loadOrders(more=false){
     if(ordersBusy||loggingOut||dashboard.hidden||completing||!profileLoaded)return;
     if(more&&!nextBefore)return;
     const current=++orderGeneration;ordersBusy=true;ordersMore.hidden=true;ordersRetry.hidden=true;
-    ordersStatus.textContent='Загружаем заказы…';
+    ordersStatus.textContent='Загружаем заказы…';if(ordersRefresh)ordersRefresh.disabled=true;
     try{
       const path='/api/account/orders'+(more?'?before='+encodeURIComponent(nextBefore):'');
       const response=await fetch(path,{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
@@ -542,8 +565,9 @@
       ordersStatus.textContent=ordersList.children.length?'':'У вас пока нет заказов. Выберите товар в каталоге.';
     }catch{
       if(current===orderGeneration){ordersStatus.textContent='Не удалось загрузить заказы. Повторите попытку.';ordersRetry.hidden=false;}
-    }finally{if(current===orderGeneration)ordersBusy=false;}
+    }finally{if(current===orderGeneration){ordersBusy=false;if(ordersRefresh)ordersRefresh.disabled=false;}}
   }
+  ordersRefresh?.addEventListener('click',()=>loadOrders());
   ordersMore.addEventListener('click',()=>loadOrders(true));
   ordersRetry.addEventListener('click',()=>loadOrders(ordersLoaded&&!!nextBefore));
   window.addEventListener('beforeunload', event => {
