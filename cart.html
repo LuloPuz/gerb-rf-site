@@ -219,7 +219,60 @@
 }
 @media(max-width:350px){[data-cart-page] .cart-remove span{display:none}}
 </style>
-</head>
+<style>
+/* Cart refinement; keep the shop's navy, ivory and gold palette. */
+[data-cart-page]>.container{width:min(1440px,calc(100% - 64px))}
+[data-cart-page] .commerce-head{margin-bottom:24px}
+[data-cart-page] .commerce-head h1{font-size:clamp(34px,3.4vw,46px);letter-spacing:-.025em}
+[data-cart-page] .commerce-shell{gap:24px;grid-template-columns:minmax(0,1fr) clamp(350px,34%,440px)}
+[data-cart-page] .cart-list{gap:0;background:#fff;border:1px solid #e1dbd0;border-radius:14px;overflow:hidden}
+[data-cart-page] .cart-item{border:0;border-radius:0;min-height:152px;padding:20px;gap:18px;grid-template-columns:112px minmax(0,1fr) minmax(0,260px)}
+[data-cart-page] .cart-item+.cart-item{border-top:1px solid #eae5dc}
+[data-cart-page] .cart-item-media{background:#f7f5f0;border-radius:10px}
+[data-cart-page] .cart-item h3{font-size:24px;margin-bottom:7px;letter-spacing:-.015em}
+[data-cart-page] .cart-item-meta{color:#536374;font-size:14px}
+[data-cart-page] .cart-item-details{font-size:13px;margin-top:10px}
+[data-cart-page] .cart-item-details strong{font-size:14px}
+[data-cart-page] .cart-item-side{grid-template-columns:110px minmax(0,1fr);gap:14px}
+[data-cart-page] .qty-control{background:#fff;width:110px;border-color:#d7d4cd}
+[data-cart-page] .qty-control button{height:40px}
+[data-cart-page] .cart-line-total{font:650 clamp(20px,1.55vw,25px)/1.25 Manrope,Arial,sans-serif;letter-spacing:-.025em}
+[data-cart-page] .cart-summary{padding:26px}
+[data-cart-page] .cart-summary h2{font-size:28px;margin:0 0 14px}
+[data-cart-page] .summary-total{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:20px 0}
+[data-cart-page] .summary-total span{font:600 15px/1.4 Manrope,Arial,sans-serif;color:#10283e}
+[data-cart-page] .summary-total strong{font:700 clamp(26px,2.3vw,35px)/1.2 Manrope,Arial,sans-serif;letter-spacing:-.035em;text-align:right}
+[data-cart-page] .summary-total small{grid-column:1/-1;text-align:right;font-size:12px;color:#657381}
+[data-cart-page] .cart-checkout-button{border-radius:9px;min-height:52px;background:#10283e;border-color:#10283e;color:#fff;font-weight:650;transition:background .18s}
+[data-cart-page] .cart-checkout-button:hover:not(:disabled){background:#1b405e;transform:none}
+[data-cart-page] .cart-continue-button:not([data-catalog-refresh-prices]){border:0;background:transparent;min-height:38px;margin-top:5px;color:#43586a;font-size:14px;font-weight:600}
+[data-cart-page] .cart-continue-button:not([data-catalog-refresh-prices]):hover{background:#f6f3ed;color:#10283e;transform:none}
+[data-cart-page] .cart-summary-note{margin:8px 0 0;text-align:center;font-size:12px}
+[data-cart-page] .cart-payment-info{padding:20px 26px 22px;background:#faf9f6}
+[data-cart-page] .cart-payment-info h3{font-size:20px;margin:0 0 12px}
+[data-cart-page] .cart-payment-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:47px;padding:9px 0;gap:10px}
+[data-cart-page] .cart-payment-row>.cart-payment-icon{grid-column:2;grid-row:1;justify-self:end}
+[data-cart-page] .cart-payment-row>.cart-payment-copy{grid-column:1;grid-row:1}
+[data-cart-page] .cart-payment-cards{display:block}
+[data-cart-page] .cart-payment-cards .cart-payment-copy{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+[data-cart-page] .cart-payment-copy strong{font-size:14px;line-height:1.45}
+[data-cart-page] .cart-payment-brands{gap:4px}
+[data-cart-page] .cart-brand-logo{width:43px;height:29px}
+[data-cart-page] .cart-brand-logo svg{width:41px;height:26px}
+[data-cart-page] .cart-payment-info .cart-payment-status{font-size:12px;line-height:1.5}
+[data-cart-page] .commerce-shell:has(.cart-empty) .cart-list{border:0;background:transparent;overflow:visible}
+[data-cart-page] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #a58344;outline-offset:3px}
+@media(max-width:1250px){
+[data-cart-page] .cart-item{grid-template-columns:92px minmax(0,1fr);gap:12px 16px;padding:18px;min-height:0}
+[data-cart-page] .cart-item-media{height:92px}
+[data-cart-page] .cart-item-side{grid-column:1/-1;grid-template-columns:1fr auto;border-top:1px solid #eeeae2;padding-top:12px}
+[data-cart-page] .cart-item-actions{display:flex;justify-content:flex-start;gap:12px}
+[data-cart-page] .cart-line-total{font-size:23px}
+}
+@media(max-width:1000px){[data-cart-page]>.container{width:calc(100% - 36px)}[data-cart-page] .commerce-shell{grid-template-columns:minmax(0,1fr) minmax(290px,36%);gap:16px}[data-cart-page] .cart-summary,[data-cart-page] .cart-payment-info{padding:20px}[data-cart-page] .cart-item h3{font-size:21px}}
+@media(max-width:800px){[data-cart-page] .commerce-shell{grid-template-columns:minmax(0,1fr);gap:16px}[data-cart-page] .cart-summary,[data-cart-page] .cart-payment-info{padding:20px}[data-cart-page] .summary-total strong{font-size:32px}}
+@media(max-width:480px){[data-cart-page]>.container{width:calc(100% - 28px)}[data-cart-page] .cart-item{grid-template-columns:80px minmax(0,1fr);gap:10px 12px;padding:14px}[data-cart-page] .cart-item-media{height:80px}[data-cart-page] .cart-item h3{font-size:20px}[data-cart-page] .cart-item-meta,[data-cart-page] .cart-item-details{font-size:12px}[data-cart-page] .cart-item-actions{gap:9px}[data-cart-page] .qty-control{width:98px}[data-cart-page] .qty-control button{height:38px}[data-cart-page] .cart-line-total{font-size:21px}[data-cart-page] .cart-summary,[data-cart-page] .cart-payment-info{padding:18px}}
+</style></head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
 <a class="brand" href="index.html"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></a>
@@ -276,10 +329,10 @@
 <path id="Vector_7" d="M18.2787 37.4981L22.5241 29.917L26.4857 27.505L34.6064 27.4951L18.2787 37.4981V37.4981" fill="#017F36"/>
 <path id="Vector_8" d="M6.25489 29.8764L18.31 22.4915L14.2571 20.0049L10.4883 22.3154L6.25489 29.8764V29.8764" fill="#984995"/>
 </g>
-</svg></span><div class="cart-payment-copy"><strong>Система быстрых платежей</strong></div></div><div class="cart-payment-row"><span class="cart-payment-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="cart-payment-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div></div></div><p class="cart-payment-status">Оплата картой и через СБП пока недоступна.</p><a href="payment-delivery.html#payment">Подробнее об оплате <span aria-hidden="true">›</span></a></section></aside></div>
+</svg></span><div class="cart-payment-copy"><strong>Система быстрых платежей</strong></div></div><div class="cart-payment-row"><span class="cart-payment-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="cart-payment-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div></div></div><p class="cart-payment-status">Оплата картой и через СБП пока недоступна.</p><a href="payment-delivery.html#payment">Подробнее об оплате</a></section></aside></div>
 </div></main>
 <footer class="site-footer"><div class="container footer-grid"><div class="brand footer-brand"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></div><div><h3>Каталог</h3><a href="catalog.html">Весь каталог</a><a href="gerb-rf.html">Герб РФ</a><a href="gerb-moskvy.html">Герб Москвы</a></div><div><h3>Покупателям</h3><a href="payment-delivery.html#payment">Оплата</a><a href="payment-delivery.html#delivery">Доставка</a><a href="payment-delivery.html#contacts">Контакты</a><a href="privacy.html">Политика обработки данных</a><a href="account.html">Личный кабинет</a><a href="cart.html">Корзина</a><a href="sale-terms.html">Условия продажи и возврата</a></div></div><div class="container legal-line"><span>© <span id="year"></span> Держава</span><span>Сайт не является официальным сайтом государственного органа.</span></div></footer>
-<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-cartpolish1" data-shop-runtime="true"></script>
+<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-cartpolish2" data-shop-runtime="true"></script>
 
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
