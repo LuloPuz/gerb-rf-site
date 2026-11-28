@@ -269,11 +269,12 @@
       const item=current?{...stored,url:current.url,image:current.image}:stored;
       return '<article class="cart-item" data-cart-index="'+i+'">'+
       '<a class="cart-item-media" href="'+esc(safePath(item.url,true))+'"><img src="'+esc(safePath(item.image))+'" alt=""></a>'+
-      '<div><div class="cart-item-meta">'+esc(item.finish)+'</div><h3><a href="'+esc(safePath(item.url,true))+'">'+esc(item.title)+'</a></h3>'+
-      (item.sku?'<div class="cart-item-meta">Артикул: '+esc(item.sku)+'</div>':'')+
-      '<div class="cart-item-meta">Размер: '+esc(item.size)+'</div><div class="cart-item-price">'+money(item.price)+'</div>'+
-      '<div class="cart-item-actions"><div class="qty-control"><button type="button" data-qty="-1">−</button><span>'+esc(item.qty)+'</span><button type="button" data-qty="1">+</button></div><button class="cart-remove" type="button" data-remove>Удалить</button></div></div>'+
-      '<div class="cart-line-total">'+money(item.price*item.qty)+'</div></article>';}).join('');
+      '<div class="cart-item-info"><h3><a href="'+esc(safePath(item.url,true))+'">'+esc(item.title)+'</a></h3><div class="cart-item-meta cart-finish">'+esc(item.finish)+'</div>'+
+      '<div class="cart-item-details"><span>Размер: <strong>'+esc(item.size)+'</strong></span>'+
+      (item.sku?'<span>арт. '+esc(item.sku)+'</span>':'')+'</div></div>'+
+      '<div class="cart-item-side"><div class="cart-item-amount"><div class="cart-line-total">'+money(item.price*item.qty)+'</div>'+
+      (Number(item.qty)>1?'<div class="cart-item-unit">'+money(item.price)+' / шт.</div>':'')+'</div>'+
+      '<div class="cart-item-actions"><div class="qty-control" role="group" aria-label="Количество товара"><button type="button" data-qty="-1" aria-label="Уменьшить количество">−</button><span>'+esc(item.qty)+'</span><button type="button" data-qty="1" aria-label="Увеличить количество">+</button></div><button class="cart-remove" type="button" data-remove aria-label="Удалить товар">Удалить</button></div></div></article>';}).join('');
 
     summary.innerHTML='<h2>Ваш заказ</h2>'+
       '<div class="summary-row"><span>Позиций</span><strong>'+items.length+'</strong></div>'+
@@ -282,7 +283,7 @@
       '<div class="summary-total"><span>Итого</span><strong>'+money(cartTotal())+'</strong></div>'+
       '<button class="cart-checkout-button" type="button" data-open-checkout>Перейти к оформлению</button>'+
       '<a class="cart-continue-button" href="catalog.html">← Продолжить покупки</a>'+
-      '<p class="cart-summary-note">Предоплата 100% после согласования наличия, сроков и доставки. Доставка оплачивается отдельно.</p>';
+      '<p class="cart-summary-note">Оплата после согласования заказа. Доставка рассчитывается отдельно.</p>';
 
     list.querySelectorAll('[data-cart-index]').forEach(row=>{
       const i=Number(row.dataset.cartIndex);
@@ -466,7 +467,7 @@
     const previewOnly=catalogState==='published'&&catalogSnapshot?.intakeEnabled===false&&comparison&&!comparison.missing.length&&!comparison.changed.length;
     button.disabled=!!note&&!previewOnly;
     if(note){
-      const el=document.createElement('p');el.className='cart-summary-note';el.dataset.catalogCartNote='';el.textContent=note;button.insertAdjacentElement('beforebegin',el);
+      const el=document.createElement('p');el.className='cart-summary-note';el.dataset.catalogCartNote='';el.textContent=previewOnly?'Тестовый режим. Отправка заказов отключена.':note;button.insertAdjacentElement(previewOnly?'afterend':'beforebegin',el);
     }
     if(comparison){
       const rows=root.querySelectorAll('[data-cart-index]');
