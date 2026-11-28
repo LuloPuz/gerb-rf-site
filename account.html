@@ -33,7 +33,22 @@
 [data-server-account] .account-login-card .account-legal-links{column-gap:12px}
 }
 </style>
-</head>
+<style>
+.orders-tools{display:flex;justify-content:flex-end;margin:0 0 12px}
+.order-progress{margin:16px 0 8px;padding:14px;border-radius:10px;background:#f8f6f0}
+.order-progress-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;margin:0;padding:0;gap:5px}
+.order-progress-track li{display:grid;justify-items:center;align-content:start;gap:6px;color:#65717b;position:relative;min-width:0;text-align:center}
+.order-progress-dot{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d8d1c4;border-radius:50%;background:white;color:#65717b;font-size:12px;font-weight:600;z-index:1}
+.order-progress-track li:not(:last-child)::after{content:"";position:absolute;height:1px;background:#d8d1c4;top:13px;left:calc(50% + 13px);width:calc(100% - 21px)}
+.order-progress-track .is-past .order-progress-dot{background:#e4e9ed;border-color:#b8c5cf;color:#18354c}
+.order-progress-track .is-current .order-progress-dot{background:#10283e;border-color:#10283e;color:white;box-shadow:0 0 0 3px #dfd3b8}
+.order-progress-label{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.order-progress-track .is-current{font-weight:700;color:#10283e}
+.order-progress-note{margin:12px 0 0!important;font-size:13px!important;line-height:1.5!important;color:#44586a}
+.server-order-status[data-stage="2"]{background:#e7f1fb;color:#164b80}.server-order-status[data-stage="3"]{background:#f6ead1;color:#785616}.server-order-status[data-stage="4"],.server-order-status[data-stage="5"]{background:#e6f2e9;color:#23583b}.server-order-status[data-stage="-1"]{background:#f5e5e4;color:#923b34}
+.order-customer-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}.order-customer-actions a{text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:600px){.order-progress-track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.order-progress-track li:nth-child(3)::after{display:none}.order-progress{padding:12px}.order-customer-actions{gap:6px}}
+</style></head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
 <a class="brand" href="index.html"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></a>
@@ -106,7 +121,7 @@
               <div><h2>Заказы</h2><p class="account-panel-lead">История и статусы заказов.</p></div>
               <a class="account-catalog-link" href="catalog.html">Перейти в каталог →</a>
             </div>
-            <p data-orders-status class="account-panel-lead" role="status">Загружаем заказы…</p><div data-orders-list></div><button type="button" class="account-signout" data-orders-more hidden>Показать ещё</button><button type="button" class="account-signout" data-orders-retry hidden>Повторить загрузку</button>
+            <div class="orders-tools"><button type="button" class="account-signout" data-orders-refresh>Обновить заказы</button></div><p data-orders-status class="account-panel-lead" role="status">Загружаем заказы…</p><div data-orders-list></div><button type="button" class="account-signout" data-orders-more hidden>Показать ещё</button><button type="button" class="account-signout" data-orders-retry hidden>Повторить загрузку</button>
           </section>
           <section class="account-panel" data-server-panel="overview" hidden>
             <h2>Обзор</h2><p class="account-panel-lead">Вы вошли в личный кабинет. История покупок доступна в разделе «Мои заказы».</p>
@@ -114,7 +129,7 @@
           </section>
           <section class="account-panel" data-server-panel="profile" hidden>
             <h2 data-profile-title>Мои данные</h2>
-            <p class="account-panel-lead" data-profile-intro>Личные данные, реквизиты и адреса доставки. В тестовом режиме используйте вымышленные данные.</p>
+            <p class="account-panel-lead" data-profile-intro>Личные данные, реквизиты и адреса доставки.</p>
             <p data-profile-message class="profile-message" role="status"></p>
             <button type="button" class="account-signout" data-profile-retry hidden>Повторить загрузку</button>
             <form data-server-profile autocomplete="off" hidden>
@@ -173,6 +188,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261128-adminlogin1" defer></script>
+<script src="account-session.js?v=20261129-ordersux1" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
