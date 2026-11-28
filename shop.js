@@ -488,8 +488,15 @@
       }
     }
   }
+  function updateIntakeNotices(){
+    const enabled=catalogState==='published'&&catalogSnapshot?.intakeEnabled===true;
+    document.querySelectorAll('[data-intake-notice]').forEach(el=>{
+      el.hidden=enabled;
+      if(!enabled)el.textContent=catalogState==='error'?'Не удалось проверить доступность оформления заказа.':catalogState==='pending'?'Проверяем доступность оформления заказа…':'Приём заказов пока закрыт.';
+    });
+  }
   async function refreshCatalog({render=true}={}){
-    if(!canonical){catalogState='draft';applyCatalogPrices();if(render&&!busy)renderCart();return;}
+    if(!canonical){catalogState='draft';updateIntakeNotices();applyCatalogPrices();if(render&&!busy)renderCart();return;}
     if(catalogPromise)return catalogPromise;
     const current=++catalogGeneration;
     catalogPromise=(async()=>{
@@ -501,7 +508,7 @@
         if(current!==catalogGeneration)return;
         catalogSnapshot=snapshot;catalogState=snapshot.published?'published':window.derzhavaStorefrontMode==='dynamic'?'closed':'draft';
       }catch{if(current===catalogGeneration){catalogSnapshot=null;catalogState='error';}}
-      finally{if(current===catalogGeneration){applyCatalogPrices();if(render&&!busy)renderCart();catalogPromise=null;}}
+      finally{if(current===catalogGeneration){updateIntakeNotices();applyCatalogPrices();if(render&&!busy)renderCart();catalogPromise=null;}}
     })();
     return catalogPromise;
   }
