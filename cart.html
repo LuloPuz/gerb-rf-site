@@ -321,26 +321,32 @@
 }
 </style>
 <style>
-/* Keep the total, payment condition and actions visually connected. */
-[data-cart-page] .cart-summary{padding:24px}
-[data-cart-page] .cart-summary h2{margin:0 0 12px}
-[data-cart-page] .summary-row{padding:10px 0}
-[data-cart-page] .summary-total{margin:15px 0 10px;padding:14px 12px;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) auto;background:#f7f5f0;border-radius:8px}
-[data-cart-page] .summary-total-label{display:grid;gap:4px;min-width:0}
-[data-cart-page] .summary-total-label small{font-size:11px;line-height:1.4;text-align:left;color:#63717d}
-[data-cart-page] .summary-total strong{font-size:clamp(22px,2vw,30px);letter-spacing:-.025em;line-height:1.2}
-[data-cart-page] .cart-summary-note{margin:0 0 16px;text-align:left;font-size:12px;line-height:1.5;color:#596b7a}
+/* Order summary: one quiet surface, clear hierarchy and consistent spacing. */
+[data-cart-page] .cart-summary{padding:24px 25px 20px}
+[data-cart-page] .cart-summary h2{margin:0 0 13px;font-size:27px}
+[data-cart-page] .summary-row{padding:11px 0;font-size:14px;line-height:1.5}
+[data-cart-page] .summary-total{margin:0;padding:18px 0 10px;gap:10px;align-items:center;grid-template-columns:minmax(0,1fr) auto;background:transparent;border-radius:0}
+[data-cart-page] .summary-total-label{display:grid;gap:3px;min-width:0}
+[data-cart-page] .summary-total-label>span{font-size:16px;font-weight:650;color:#10283e}
+[data-cart-page] .summary-total-label small{font-size:12px;line-height:1.4;text-align:left;color:#63717d}
+[data-cart-page] .summary-total strong{font-size:clamp(24px,2.1vw,32px);letter-spacing:-.035em;line-height:1.2}
+[data-cart-page] .cart-summary-note{margin:3px 0 16px;text-align:left;font-size:13px;line-height:1.5;color:#596b7a}
 [data-cart-page] .cart-continue-button:not([data-catalog-refresh-prices]){display:flex;align-items:center;justify-content:center;border:1px solid #ded8cc;border-radius:8px;background:#fff;min-height:42px;margin:8px 0 0}
 [data-cart-page] .cart-continue-button:not([data-catalog-refresh-prices]):hover{background:#f7f5f0;border-color:#c8b998}
+[data-cart-page] .cart-payment-info{background:#fff;padding:20px 25px 22px}
+[data-cart-page] .cart-payment-info h3{font-size:23px;margin:0 0 10px}
+[data-cart-page] .cart-payment-row{min-height:49px;padding:10px 0}
+[data-cart-page] .cart-payment-info .cart-payment-status{margin:9px 0 7px;padding-top:11px}
 [data-cart-page] .commerce-shell:has(.checkout-panel:not([hidden])) .cart-summary>.cart-continue-button{display:none}
 [data-cart-page] .commerce-shell:has(.checkout-panel:not([hidden])) .cart-summary-note{margin-bottom:0}
 @media(min-width:801px){
 [data-cart-page]:not(.order-completed) .commerce-shell:has(.checkout-panel:not([hidden])) .cart-sidebar>.cart-summary{flex:0 0 auto}
 [data-cart-page]:not(.order-completed) .commerce-shell:has(.checkout-panel:not([hidden])) .cart-sidebar>.cart-payment-info{flex:1 0 auto;display:flex;flex-direction:column}
-[data-cart-page]:not(.order-completed) .commerce-shell:has(.checkout-panel:not([hidden])) .cart-payment-info .cart-payment-options{flex:1;align-content:start}
+[data-cart-page]:not(.order-completed) .commerce-shell:has(.checkout-panel:not([hidden])) .cart-payment-options{flex:1;align-content:stretch;grid-auto-rows:minmax(49px,auto)}
+[data-cart-page]:not(.order-completed) .commerce-shell:has(.checkout-panel:not([hidden]) .checkout-org[open]) .cart-sidebar{align-self:start}
 }
-@media(max-width:1000px){[data-cart-page] .cart-summary{padding:19px}[data-cart-page] .summary-total{padding:12px 10px}}
-@media(max-width:380px){[data-cart-page] .summary-total strong{font-size:22px}[data-cart-page] .summary-total-label small{font-size:10px}}
+@media(max-width:1000px){[data-cart-page] .cart-summary,[data-cart-page] .cart-payment-info{padding:19px}[data-cart-page] .summary-total{padding:16px 0 10px}}
+@media(max-width:380px){[data-cart-page] .summary-total strong{font-size:23px}[data-cart-page] .summary-total-label small{font-size:11px}}
 </style>
 </head>
 <body>
