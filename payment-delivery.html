@@ -72,6 +72,23 @@ html.service-info-page,body.service-info-body{overflow-x:clip;overflow-y:visible
 .service-page #payment .cart-brand-logo{width:66px;height:40px}
 .service-page #payment .cart-brand-logo svg{width:58px;height:36px}
 }
+
+.service-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 24px}
+.service-contact-item{display:grid;gap:6px;min-width:0}
+.service-contact-item>span{color:#65717b;font-size:13px}
+.service-contact-item .service-email{font-size:clamp(17px,2.3vw,21px);line-height:1.4}
+.service-messengers{border-top:1px solid #e6e0d6;padding-top:18px}
+.service-messengers h3{margin:0 0 12px;font-size:15px}
+.service-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.service-messenger{display:grid;gap:6px;padding:13px 15px;border:1px solid #e3dfd6;border-radius:9px;background:#fff;min-width:0;text-decoration:none!important}
+.service-messenger strong{font-size:16px;font-weight:700;line-height:1.35}
+.service-messenger small{font-size:12px;line-height:1.4;color:#65717b}
+.service-whatsapp strong{color:#16864b}
+.service-telegram strong{color:#168ac3}
+.service-max strong{color:#5549cc}
+a.service-messenger:hover{border-color:#b69a61;background:#fbfaf6}
+a.service-messenger:focus-visible{outline:2px solid #98763d;outline-offset:3px}
+@media(max-width:580px){.service-contact-grid{grid-template-columns:1fr;gap:14px}.service-messenger-grid{grid-template-columns:1fr;gap:8px}.service-messenger{grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px}}
 </style>
 </head>
 <body class="service-info-body">
@@ -90,8 +107,7 @@ html.service-info-page,body.service-info-body{overflow-x:clip;overflow-y:visible
 <div class="service-nav-slot"><nav class="service-nav" aria-label="Разделы страницы"><a href="#contacts">Контакты</a><a href="#payment">Оплата</a><a href="#delivery">Доставка</a></nav></div>
 <section class="service-section" id="contacts" aria-labelledby="contacts-title">
 <h2 id="contacts-title">Контакты</h2>
-<p>Индивидуальный предприниматель Свинцицкий Александр Васильевич<br>ИНН 771776016932 · ОГРНИП 323774600166865</p><p>Электронная почта</p>
-<p><a class="service-email" href="mailto:primesandal@yandex.ru">primesandal@yandex.ru</a></p>
+<p>Индивидуальный предприниматель Свинцицкий Александр Васильевич<br>ИНН 771776016932 · ОГРНИП 323774600166865</p><div class="service-contact-grid"><div class="service-contact-item"><span>Телефон</span><a class="service-email" href="tel:+79858255196">+7 (985) 825-51-96</a></div><div class="service-contact-item"><span>Электронная почта</span><a class="service-email" href="mailto:primesandal@yandex.ru">primesandal@yandex.ru</a></div></div><div class="service-messengers"><h3>Напишите нам в мессенджере</h3><div class="service-messenger-grid"><a class="service-messenger service-whatsapp" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><a class="service-messenger service-telegram" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer"><strong>Telegram</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><div class="service-messenger service-max"><strong>MAX</strong><small>По номеру телефона</small></div></div></div>
 </section>
 <section class="service-section" id="payment" aria-labelledby="payment-title">
 <h2 id="payment-title">Оплата</h2>
