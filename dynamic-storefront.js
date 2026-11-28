@@ -1,6 +1,6 @@
 import {renderProductCard} from './storefront-product.js?v=20261128-leadtime1';
 import {productKeys} from './dynamic-search.js?v=20261128-search1';
-import {fetchProducts,renderCard} from './storefront-cards.js?v=20261128-private1';
+import {fetchProducts,renderCard} from './storefront-cards.js?v=20261128-previews1';
 import {adminPreview,previewProduct,previewProducts,adminPhoto,addPreviewNotice} from './storefront-private-preview.js?v=20261128-private2';
 const $=s=>document.querySelector(s);
 const content=$('[data-ds-content]'),status=$('[data-ds-status]'),kind=document.body.dataset.dynamicPage;
