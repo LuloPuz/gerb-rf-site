@@ -112,6 +112,7 @@
     '<section class="site-quick-contact" aria-label="Связаться с нами">'+
       '<div class="sq-contact-head"><strong>Связаться с нами</strong><a href="payment-delivery.html#contacts">Все контакты</a></div>'+
       '<a class="sq-phone" href="tel:+79858255196"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.6 2.1L8.9 10.8a16 16 0 0 0 4.3 4.3l1.2-1.2a2 2 0 0 1 2.1-.6l2.8.6a2 2 0 0 1 1.7 2z"/></svg><span>+7 (985) 825-51-96</span></a>'+
+      '<a class="sq-email" href="mailto:primesandal@yandex.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>primesandal@yandex.ru</span></a>'+
       '<div class="sq-messenger-grid">'+
         '<a class="sq-messenger sq-wa" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.1a8.1 8.1 0 0 1-4.1-1.1l-.4-.2-2.9.8.8-2.8-.3-.4A8.1 8.1 0 1 1 12 20.1zm4.5-6c-.2-.1-1.5-.8-1.8-.9-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1.1-.3 0-.4l-.8-2c-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.7 1.2 2.9a11 11 0 0 0 4.7 4.1c1.1.5 2 .8 2.7.5.8-.2 1.6-.7 1.8-1.4.2-.7.2-1.2.1-1.3l-.6-.3z"/></svg><span>WhatsApp</span></a>'+
         '<a class="sq-messenger sq-tg" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.7 3.4 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.3L6 13.4l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.8c.9-.3 1.5.2 1.3.6z"/></svg><span>Telegram</span></a>'+
@@ -133,6 +134,10 @@
     body .sq-contact-head a{font:500 11px/1.4 Manrope,Arial,sans-serif;color:#80602d;text-decoration:underline;text-underline-offset:3px}
     body .sq-phone{display:flex;align-items:center;gap:9px;color:#10283f;font:600 19px/1.4 Manrope,Arial,sans-serif;white-space:nowrap;text-decoration:none}
     body .sq-phone svg{width:17px;height:17px;flex:0 0 17px;color:#9a773d}
+    body .sq-email{display:flex;align-items:center;gap:9px;color:#10283f;font:500 14px/1.45 Manrope,Arial,sans-serif;text-decoration:none;min-width:0}
+    body .sq-email svg{width:17px;height:17px;flex:0 0 17px;color:#9a773d}
+    body .sq-email span{min-width:0;overflow-wrap:anywhere}
+    body .sq-email:hover,body .sq-phone:hover{color:#80602d}
     body .sq-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
     body .sq-messenger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:62px;padding:7px 3px;box-sizing:border-box;border:1px solid #e6e0d6;border-radius:8px;background:#fff;font:600 10px/1.3 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer}
     body .sq-messenger svg{width:22px;height:22px;flex:0 0 22px}
