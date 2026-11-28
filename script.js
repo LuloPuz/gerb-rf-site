@@ -107,8 +107,17 @@
       '<a href="catalog.html?q=%D0%B3%D0%B5%D1%80%D0%B1+%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D1%8B"><span>Герб Москвы</span></a>'+
       '<a href="catalog.html?section=subjects"><span>Субъекты и города РФ</span></a>'+
       '<a href="catalog.html?section=agencies"><span>Ведомства РФ</span></a>'+
-      '<a href="payment-delivery.html#contacts"><span>Контакты</span></a>'+
+
     '</nav>'+
+    '<section class="site-quick-contact" aria-label="Связаться с нами">'+
+      '<div class="sq-contact-head"><strong>Связаться с нами</strong><a href="payment-delivery.html#contacts">Все контакты</a></div>'+
+      '<a class="sq-phone" href="tel:+79858255196"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.6 2.1L8.9 10.8a16 16 0 0 0 4.3 4.3l1.2-1.2a2 2 0 0 1 2.1-.6l2.8.6a2 2 0 0 1 1.7 2z"/></svg><span>+7 (985) 825-51-96</span></a>'+
+      '<div class="sq-messenger-grid">'+
+        '<a class="sq-messenger sq-wa" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.1a8.1 8.1 0 0 1-4.1-1.1l-.4-.2-2.9.8.8-2.8-.3-.4A8.1 8.1 0 1 1 12 20.1zm4.5-6c-.2-.1-1.5-.8-1.8-.9-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1.1-.3 0-.4l-.8-2c-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.7 1.2 2.9a11 11 0 0 0 4.7 4.1c1.1.5 2 .8 2.7.5.8-.2 1.6-.7 1.8-1.4.2-.7.2-1.2.1-1.3l-.6-.3z"/></svg><span>WhatsApp</span></a>'+
+        '<a class="sq-messenger sq-tg" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.7 3.4 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.3L6 13.4l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.8c.9-.3 1.5.2 1.3.6z"/></svg><span>Telegram</span></a>'+
+        '<button type="button" class="sq-messenger sq-max" data-copy-max aria-label="Скопировать номер для поиска в MAX"><span class="sq-max-mark" aria-hidden="true">М</span><span>MAX</span></button>'+
+      '</div><p class="sq-contact-note" role="status">MAX — поиск по номеру телефона</p>'+
+    '</section>'+
     '<div class="site-quick-account">'+
       '<a href="account.html">Личный кабинет</a>'+
       '<a href="cart.html">Корзина</a>'+
@@ -116,6 +125,33 @@
 
   document.body.appendChild(overlay);
   document.body.appendChild(panel);
+  const contactStyle=document.createElement('style');
+  contactStyle.textContent=`
+    body .site-quick-contact{flex:0 0 auto;display:grid;gap:10px;margin-top:12px;padding:16px;border:1px solid #e1d9c9;border-radius:11px;background:#fff}
+    body .sq-contact-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    body .sq-contact-head strong{font:600 14px/1.4 Manrope,Arial,sans-serif;color:#14283a}
+    body .sq-contact-head a{font:500 11px/1.4 Manrope,Arial,sans-serif;color:#80602d;text-decoration:underline;text-underline-offset:3px}
+    body .sq-phone{display:flex;align-items:center;gap:9px;color:#10283f;font:600 19px/1.4 Manrope,Arial,sans-serif;white-space:nowrap;text-decoration:none}
+    body .sq-phone svg{width:17px;height:17px;flex:0 0 17px;color:#9a773d}
+    body .sq-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    body .sq-messenger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:62px;padding:7px 3px;box-sizing:border-box;border:1px solid #e6e0d6;border-radius:8px;background:#fff;font:600 10px/1.3 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer}
+    body .sq-messenger svg{width:22px;height:22px;flex:0 0 22px}
+    body .sq-wa{color:#16864b}body .sq-tg{color:#168ac3}body .sq-max{color:#5549cc}
+    body .sq-max-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#5549cc;color:white;font:700 14px/1 Arial,sans-serif}
+    body .sq-messenger:hover{border-color:currentColor;background:#fbfaf6}
+    body .sq-contact-note{margin:0;color:#65717b;font:400 11px/1.4 Manrope,Arial,sans-serif}
+    body .site-quick-contact a:focus-visible,body .site-quick-contact button:focus-visible{outline:2px solid #98763d;outline-offset:2px}
+    body .site-quick-links{flex-shrink:0}
+    body .site-quick-account{flex-shrink:0}
+    @media(max-height:850px),(max-width:720px){body .site-quick-links a{min-height:44px!important;padding:8px 4px!important}body .site-quick-contact{padding:12px;margin-top:8px;gap:8px}body .sq-phone{font-size:17px}body .sq-messenger{min-height:54px}body .site-quick-account{padding-top:12px!important}}
+  `;
+  document.head.appendChild(contactStyle);
+  panel.querySelector('[data-copy-max]')?.addEventListener('click',async()=>{
+    const note=panel.querySelector('.sq-contact-note');
+    try{await navigator.clipboard.writeText('+79858255196');note.textContent='Номер скопирован. Найдите его в MAX.';}
+    catch{note.textContent='Найдите в MAX: +7 (985) 825-51-96';}
+  });
+
 
   let menuBodyPaddingRight='';
 
