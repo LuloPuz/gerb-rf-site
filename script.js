@@ -111,8 +111,8 @@
     '</nav>'+
     '<section class="site-quick-contact" aria-label="Связаться с нами">'+
       '<div class="sq-contact-head"><strong>Связаться с нами</strong><a href="payment-delivery.html#contacts">Все контакты</a></div>'+
-      '<a class="sq-phone" href="tel:+79858255196"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.6 2.1L8.9 10.8a16 16 0 0 0 4.3 4.3l1.2-1.2a2 2 0 0 1 2.1-.6l2.8.6a2 2 0 0 1 1.7 2z"/></svg><span>+7 (985) 825-51-96</span></a>'+
-      '<a class="sq-email" href="mailto:primesandal@yandex.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>primesandal@yandex.ru</span></a>'+
+      '<div class="sq-contact-row"><a class="sq-phone" href="tel:+79858255196"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.6 2.1L8.9 10.8a16 16 0 0 0 4.3 4.3l1.2-1.2a2 2 0 0 1 2.1-.6l2.8.6a2 2 0 0 1 1.7 2z"/></svg><span>+7 (985) 825-51-96</span></a><button type="button" class="contact-copy" data-copy-contact="+79858255196" aria-label="Скопировать телефон" title="Скопировать телефон"><svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="contact-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="contact-copy-feedback" role="status"></span></button></div>'+
+      '<div class="sq-contact-row"><a class="sq-email" href="mailto:primesandal@yandex.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>primesandal@yandex.ru</span></a><button type="button" class="contact-copy" data-copy-contact="primesandal@yandex.ru" aria-label="Скопировать почту" title="Скопировать почту"><svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="contact-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="contact-copy-feedback" role="status"></span></button></div>'+
       '<div class="sq-messenger-grid">'+
         '<a class="sq-messenger sq-wa" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.1a8.1 8.1 0 0 1-4.1-1.1l-.4-.2-2.9.8.8-2.8-.3-.4A8.1 8.1 0 1 1 12 20.1zm4.5-6c-.2-.1-1.5-.8-1.8-.9-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1.1-.3 0-.4l-.8-2c-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.7 1.2 2.9a11 11 0 0 0 4.7 4.1c1.1.5 2 .8 2.7.5.8-.2 1.6-.7 1.8-1.4.2-.7.2-1.2.1-1.3l-.6-.3z"/></svg><span>WhatsApp</span></a>'+
         '<a class="sq-messenger sq-tg" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.7 3.4 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.3L6 13.4l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.8c.9-.3 1.5.2 1.3.6z"/></svg><span>Telegram</span></a>'+
@@ -138,6 +138,24 @@
     body .sq-email svg{width:17px;height:17px;flex:0 0 17px;color:#e2bc70}
     body .sq-email span{min-width:0;overflow-wrap:anywhere}
     body .sq-email:hover,body .sq-phone:hover{color:#f2ce84}
+    body .sq-contact-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+    body .sq-contact-row .sq-phone{min-width:0;font-size:clamp(16px,4.5vw,21px)}
+    body .sq-contact-row .sq-email{min-width:0}
+    body .contact-copy{position:relative;display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid #d9d2c5;border-radius:8px;background:#fff;color:#80602d;cursor:pointer;box-sizing:border-box;touch-action:manipulation}
+    body .contact-copy svg{width:19px;height:19px;display:block}
+    body .contact-copy .contact-copy-check{display:none}
+    body .contact-copy[data-copied="true"] .contact-copy-icon{display:none}
+    body .contact-copy[data-copied="true"] .contact-copy-check{display:block}
+    body .contact-copy:hover{border-color:#a68a54;background:#f8f5ed}
+    body .contact-copy:focus-visible{outline:2px solid #98763d;outline-offset:2px}
+    body .contact-copy-feedback{position:absolute;right:0;bottom:calc(100% + 7px);z-index:3;pointer-events:none;white-space:nowrap;font:500 11px/1.4 Manrope,Arial,sans-serif;background:#10283f;color:#fff;border-radius:5px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    body .contact-copy-feedback:empty{display:none}
+    body .site-quick-contact .contact-copy{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#e7c680}
+    body .site-quick-contact .contact-copy:hover{background:rgba(255,255,255,.17)}
+    body .site-quick-contact .contact-copy-feedback{background:#fff;color:#10283f}
+    body .service-contact-value{display:flex;align-items:center;gap:8px;min-width:0}
+    body .service-contact-value .service-email{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:380px){body .sq-contact-row .sq-phone{font-size:16px}body .sq-contact-row .sq-email{font-size:12px}body .site-quick-contact .contact-copy{width:32px;height:32px;flex-basis:32px}}
     body .sq-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:3px;padding-top:13px;border-top:1px solid rgba(255,255,255,.15)}
     body .sq-messenger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:66px;padding:9px 3px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;background:#fff;font:600 12px/1.3 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer}
     body .sq-messenger svg{width:22px;height:22px;flex:0 0 22px}
@@ -151,6 +169,30 @@
     @media(max-height:850px),(max-width:720px){body .site-quick-links a{min-height:44px!important;padding:8px 4px!important}body .site-quick-contact{padding:14px;margin-top:10px;gap:8px}body .sq-phone{font-size:18px}body .sq-email{font-size:14px}body .sq-messenger-grid{padding-top:10px}body .sq-messenger{min-height:58px;font-size:11px}body .site-quick-account{padding-top:12px!important}}
   `;
   document.head.appendChild(contactStyle);
+  // Copy controls remain separate from tel/mailto links; keyboard and touch work alike.
+  const copyTimers=new WeakMap();
+  document.addEventListener('click',async event=>{
+    const button=event.target.closest?.('button[data-copy-contact]');
+    if(!button)return;
+    const value=button.dataset.copyContact;
+    const feedback=button.querySelector('.contact-copy-feedback');
+    if(!feedback)return;
+    clearTimeout(copyTimers.get(button));
+    let success=false;
+    try{await navigator.clipboard.writeText(value);success=true;}
+    catch{
+      const field=document.createElement('textarea');
+      field.value=value;field.readOnly=true;
+      field.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+      (button.closest('.site-quick-menu')||document.body).appendChild(field);
+      try{field.select();field.setSelectionRange(0,value.length);success=document.execCommand('copy');}
+      catch{}finally{field.remove();button.focus({preventScroll:true});}
+    }
+    button.dataset.copied=String(success);
+    feedback.textContent=success?'Скопировано':'Не удалось скопировать';
+    copyTimers.set(button,setTimeout(()=>{feedback.textContent='';delete button.dataset.copied;},2200));
+  });
+
   panel.querySelector('[data-copy-max]')?.addEventListener('click',async()=>{
     const note=panel.querySelector('.sq-contact-note');
     try{await navigator.clipboard.writeText('+79858255196');note.textContent='Номер скопирован. Найдите его в MAX.';}
