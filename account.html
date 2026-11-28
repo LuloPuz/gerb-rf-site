@@ -16,7 +16,7 @@
 /* Account sign-in: compact, accessible consent panel, scoped to this card. */
 [data-server-account] .account-login-card .account-login-title{font-size:27px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px}
 [data-server-account] .account-login-card .account-login-description{font-size:14px;line-height:1.5;margin:0 0 22px}
-[data-server-account] .account-login-card .account-login-legal{margin:0 0 18px;padding:16px;border:1px solid #e6e0d5;border-radius:12px;background:#faf8f4;color:#344759;font-size:13px;line-height:1.55}
+[data-server-account] .account-login-card .account-login-legal{margin:18px 0 0;padding:16px;border:1px solid #e6e0d5;border-radius:12px;background:#faf8f4;color:#344759;font-size:13px;line-height:1.55}
 [data-server-account] .account-login-card .account-consent-row{grid-template-columns:22px minmax(0,1fr);gap:11px;margin:0;align-items:start}
 [data-server-account] .account-login-card .account-consent-row input{width:20px;height:20px;margin:1px 0 0;accent-color:#0d2742}
 [data-server-account] .account-login-card .account-consent-row input[aria-invalid=true]{outline:1px solid #a33a32;outline-offset:2px}
@@ -29,7 +29,7 @@
 @media(max-width:720px){
 [data-server-account] .account-login-card .account-login-title{font-size:24px}
 [data-server-account] .account-login-card .account-login-description{margin-bottom:18px}
-[data-server-account] .account-login-card .account-login-legal{padding:13px;margin-bottom:16px}
+[data-server-account] .account-login-card .account-login-legal{padding:13px;margin-top:16px;margin-bottom:0}
 [data-server-account] .account-login-card .account-legal-links{column-gap:12px}
 }
 </style>
@@ -62,6 +62,12 @@
         <div>
           <h2 class="account-login-title">Войти в аккаунт</h2>
           <p class="account-login-description">Вход через Яндекс ID</p>
+          <div class="account-login-providers">
+            <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
+              <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
+            </form>
+            <a class="button button-gold" data-canonical-login href="https://gerbrf.ru/account.html" hidden>Перейти на gerbrf.ru</a>
+          </div>
           <div class="account-login-legal" aria-label="Юридическая информация">
             <div data-consent-preview><p>Сейчас доступен только тестовый вход.</p><p class="account-legal-links"><a href="privacy.html">Политика обработки данных</a><a href="account-consent.html">Текст согласия</a></p></div>
             <div data-consent-controls hidden data-document-version="account-consent-1.2" data-document-sha256="e4251dd8a891898e979475b6cf2c04183f97179095d3657b6263ca1a5f481510">
@@ -74,12 +80,6 @@
             </div>
             <p class="account-consent-error" data-consent-error role="alert" hidden></p>
             <button class="account-consent-retry" type="button" data-consent-retry hidden>Повторить проверку</button>
-          </div>
-          <div class="account-login-providers">
-            <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
-              <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
-            </form>
-            <a class="button button-gold" data-canonical-login href="https://gerbrf.ru/account.html" hidden>Перейти на gerbrf.ru</a>
           </div>
         </div>
       </div>
