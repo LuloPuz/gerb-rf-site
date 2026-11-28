@@ -12,6 +12,27 @@
 <link rel="stylesheet" href="mobile.css?v=20261124-header-search3" data-mobile-styles="true">
 <style>[data-server-account] [hidden]{display:none!important}.account-login-coming{margin:18px 0 0!important}.account-signout:disabled,.account-auth-primary:disabled{opacity:.6;cursor:wait}[data-server-greeting]{overflow-wrap:anywhere}</style>
 <link rel="stylesheet" href="account-profile.css?v=20261128-adminlogin1">
+<style>
+/* Account sign-in: compact, accessible consent panel, scoped to this card. */
+[data-server-account] .account-login-card .account-login-title{font-size:27px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px}
+[data-server-account] .account-login-card .account-login-description{font-size:14px;line-height:1.5;margin:0 0 22px}
+[data-server-account] .account-login-card .account-login-legal{margin:0 0 18px;padding:16px;border:1px solid #e6e0d5;border-radius:12px;background:#faf8f4;color:#344759;font-size:13px;line-height:1.55}
+[data-server-account] .account-login-card .account-consent-row{grid-template-columns:22px minmax(0,1fr);gap:11px;margin:0;align-items:start}
+[data-server-account] .account-login-card .account-consent-row input{width:20px;height:20px;margin:1px 0 0;accent-color:#0d2742}
+[data-server-account] .account-login-card .account-consent-row input[aria-invalid=true]{outline:1px solid #a33a32;outline-offset:2px}
+[data-server-account] .account-login-card .account-consent-row input:focus-visible{outline:2px solid #0d2742;outline-offset:3px}
+[data-server-account] .account-login-card .account-consent-row label{font-size:14px;line-height:1.55;color:#263c51;overflow-wrap:anywhere}
+[data-server-account] .account-login-card .account-legal-links{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:6px;padding-left:33px;margin-top:9px!important;font-size:12px;line-height:1.5}
+[data-server-account] .account-login-card .account-legal-links a{color:#526779;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+[data-server-account] .account-login-card .account-consent-error{font-size:12px;line-height:1.5;margin:9px 0 0 33px!important;color:#9b3b34}
+[data-server-account] .account-login-card .account-login-providers{margin:0}
+@media(max-width:720px){
+[data-server-account] .account-login-card .account-login-title{font-size:24px}
+[data-server-account] .account-login-card .account-login-description{margin-bottom:18px}
+[data-server-account] .account-login-card .account-login-legal{padding:13px;margin-bottom:16px}
+[data-server-account] .account-login-card .account-legal-links{column-gap:12px}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
@@ -40,26 +61,25 @@
       <div class="account-login-card">
         <div>
           <h2 class="account-login-title">Войти в аккаунт</h2>
-          <p class="account-login-description">Выберите удобный способ входа</p>
+          <p class="account-login-description">Вход через Яндекс ID</p>
+          <div class="account-login-legal" aria-label="Юридическая информация">
+            <div data-consent-preview><p>Сейчас доступен только тестовый вход.</p><p class="account-legal-links"><a href="privacy.html">Политика обработки данных</a><a href="account-consent.html">Текст согласия</a></p></div>
+            <div data-consent-controls hidden data-document-version="account-consent-1.2" data-document-sha256="e4251dd8a891898e979475b6cf2c04183f97179095d3657b6263ca1a5f481510">
+              <div class="account-consent-row">
+                <input type="checkbox" id="account-consent-check" name="acceptConsent" value="yes" form="server-yandex-login" autocomplete="off" disabled>
+                <label for="account-consent-check">Даю согласие на обработку персональных данных для работы личного кабинета.</label>
+              </div>
+              <input type="hidden" name="consentVersion" form="server-yandex-login" data-consent-version disabled>
+              <p class="account-legal-links"><a href="account-consent.html">Текст согласия</a><a href="privacy.html">Политика конфиденциальности</a></p>
+            </div>
+            <p class="account-consent-error" data-consent-error role="alert" hidden></p>
+            <button class="account-consent-retry" type="button" data-consent-retry hidden>Повторить проверку</button>
+          </div>
           <div class="account-login-providers">
             <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
               <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
             </form>
             <a class="button button-gold" data-canonical-login href="https://gerbrf.ru/account.html" hidden>Перейти на gerbrf.ru</a>
-          </div>
-          <div class="account-login-legal" aria-label="Юридическая информация">
-            <p class="account-login-legal-title">Обработка персональных данных</p>
-            <div data-consent-preview><p>Сейчас доступен только тестовый вход.</p><p class="account-legal-links"><a href="privacy.html">Политика обработки данных</a><a href="account-consent.html">Текст согласия</a></p></div>
-            <div data-consent-controls hidden data-document-version="account-consent-1.2" data-document-sha256="e4251dd8a891898e979475b6cf2c04183f97179095d3657b6263ca1a5f481510">
-              <div class="account-consent-row">
-                <input type="checkbox" id="account-consent-check" name="acceptConsent" value="yes" form="server-yandex-login" autocomplete="off" disabled>
-                <label for="account-consent-check">Даю согласие на обработку персональных данных для личного кабинета.</label>
-              </div>
-              <input type="hidden" name="consentVersion" form="server-yandex-login" data-consent-version disabled>
-              <p class="account-legal-links"><a href="account-consent.html">Текст согласия</a><a href="privacy.html">Политика обработки персональных данных</a></p>
-            </div>
-            <p class="account-consent-error" data-consent-error role="alert" hidden></p>
-            <button class="account-consent-retry" type="button" data-consent-retry hidden>Повторить проверку</button>
           </div>
         </div>
       </div>
