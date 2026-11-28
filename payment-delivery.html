@@ -89,6 +89,17 @@ html.service-info-page,body.service-info-body{overflow-x:clip;overflow-y:visible
 a.service-messenger:hover{border-color:#b69a61;background:#fbfaf6}
 a.service-messenger:focus-visible{outline:2px solid #98763d;outline-offset:3px}
 @media(max-width:580px){.service-contact-grid{grid-template-columns:1fr;gap:14px}.service-messenger-grid{grid-template-columns:1fr;gap:8px}.service-messenger{grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px}}
+
+.service-section#contacts .service-contact-grid{margin-top:0}
+.service-section.service-seller{background:#f8f6f0;padding:clamp(18px,3vw,26px) clamp(22px,4vw,38px);margin-bottom:0}
+.service-section.service-seller h2{font:400 23px/1.3 "PT Serif",Georgia,serif;margin:0 0 12px}
+.service-section.service-seller .service-seller-name{font-size:14px;line-height:1.6;margin:0 0 12px}
+.service-seller-details{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0 0 14px}
+.service-seller-details>div{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.5}
+.service-seller-details dt{color:#65717b}
+.service-seller-details dd{margin:0;color:#14283a;font-weight:600;font-variant-numeric:tabular-nums}
+.service-seller-terms{font-size:13px;color:#80602d;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.service-seller-details{display:grid;gap:5px}}
 </style>
 </head>
 <body class="service-info-body">
@@ -107,7 +118,7 @@ a.service-messenger:focus-visible{outline:2px solid #98763d;outline-offset:3px}
 <div class="service-nav-slot"><nav class="service-nav" aria-label="Разделы страницы"><a href="#contacts">Контакты</a><a href="#payment">Оплата</a><a href="#delivery">Доставка</a></nav></div>
 <section class="service-section" id="contacts" aria-labelledby="contacts-title">
 <h2 id="contacts-title">Контакты</h2>
-<p>Индивидуальный предприниматель Свинцицкий Александр Васильевич<br>ИНН 771776016932 · ОГРНИП 323774600166865</p><div class="service-contact-grid"><div class="service-contact-item"><span>Телефон</span><a class="service-email" href="tel:+79858255196">+7 (985) 825-51-96</a></div><div class="service-contact-item"><span>Электронная почта</span><a class="service-email" href="mailto:primesandal@yandex.ru">primesandal@yandex.ru</a></div></div><div class="service-messengers"><h3>Напишите нам в мессенджере</h3><div class="service-messenger-grid"><a class="service-messenger service-whatsapp" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><a class="service-messenger service-telegram" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer"><strong>Telegram</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><div class="service-messenger service-max"><strong>MAX</strong><small>По номеру телефона</small></div></div></div>
+<div class="service-contact-grid"><div class="service-contact-item"><span>Телефон</span><a class="service-email" href="tel:+79858255196">+7 (985) 825-51-96</a></div><div class="service-contact-item"><span>Электронная почта</span><a class="service-email" href="mailto:primesandal@yandex.ru">primesandal@yandex.ru</a></div></div><div class="service-messengers"><h3>Напишите нам в мессенджере</h3><div class="service-messenger-grid"><a class="service-messenger service-whatsapp" href="https://wa.me/79858255196" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><a class="service-messenger service-telegram" href="https://t.me/+79858255196" target="_blank" rel="noopener noreferrer"><strong>Telegram</strong><small>Открыть чат <span aria-hidden="true">↗</span></small></a><div class="service-messenger service-max"><strong>MAX</strong><small>По номеру телефона</small></div></div></div>
 </section>
 <section class="service-section" id="payment" aria-labelledby="payment-title">
 <h2 id="payment-title">Оплата</h2>
@@ -165,6 +176,12 @@ a.service-messenger:focus-visible{outline:2px solid #98763d;outline-offset:3px}
 <p>Возможность, место и время самовывоза уточняются при согласовании заказа.</p>
 <h3>Сроки</h3>
 <p>Срок изготовления и доставки согласовывается индивидуально до оплаты с учётом наличия изделия и выбранного способа получения.</p>
+</section>
+<section class="service-section service-seller" id="seller" aria-labelledby="seller-title">
+<h2 id="seller-title">Информация о продавце</h2>
+<p class="service-seller-name">Индивидуальный предприниматель Свинцицкий Александр Васильевич</p>
+<dl class="service-seller-details"><div><dt>ИНН</dt><dd>771776016932</dd></div><div><dt>ОГРНИП</dt><dd>323774600166865</dd></div></dl>
+<a class="service-seller-terms" href="sale-terms.html">Условия продажи и возврата</a>
 </section>
 </div></div></main>
 <footer class="site-footer" id="site-footer"><div class="container footer-grid">
