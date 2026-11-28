@@ -12,6 +12,109 @@
 <link rel="stylesheet" href="mobile.css?v=20261124-header-search3" data-mobile-styles="true">
 <link rel="stylesheet" href="address-suggestions.css?v=1">
 <style>[data-cart-page] [hidden]{display:none!important}[data-checkout-status]{padding:12px 0;color:#485968;font-size:14px}[data-saved-addresses]{margin-bottom:8px;width:100%}</style>
+<style>
+/* Cart-only layout, independent of product and account styles. */
+[data-cart-page]{padding-top:38px;padding-bottom:64px}
+[data-cart-page] .commerce-head{margin-bottom:20px;gap:12px;align-items:center}
+[data-cart-page] .commerce-head h1{font-size:clamp(34px,4vw,54px);margin:0}
+[data-cart-page] .commerce-head p:not(.eyebrow){font-size:14px;color:#687582}
+[data-cart-page] .commerce-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(264px,320px);align-items:start;gap:24px}
+[data-cart-page] .cart-main,[data-cart-page] .cart-sidebar{min-width:0}
+[data-cart-page] .cart-sidebar{position:sticky;top:120px;align-self:start;display:grid;gap:12px}
+[data-cart-page] .cart-list{gap:10px}
+[data-cart-page] .cart-item{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px;border:1px solid #e1dace;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(7,24,42,.025)}
+[data-cart-page] .cart-item-media{height:104px;border-radius:8px;background:#faf8f4;min-width:0}
+[data-cart-page] .cart-item-media img{width:100%;height:100%;object-fit:contain;padding:7px;box-sizing:border-box}
+[data-cart-page] .cart-item-info{min-width:0}
+[data-cart-page] .cart-item h3{margin:0 0 6px;font:400 21px/1.2 "PT Serif",Georgia,serif;overflow-wrap:anywhere}
+[data-cart-page] .cart-item-meta{font-size:12px;line-height:1.45;color:#6e7985}
+[data-cart-page] .cart-item-details{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:8px;color:#697681;font-size:12px;line-height:1.5}
+[data-cart-page] .cart-item-details strong{color:#1b354a;font-weight:650}
+[data-cart-page] .cart-item-side{display:grid;gap:11px;justify-items:end;min-width:0}
+[data-cart-page] .cart-item-amount{text-align:right;min-width:0}
+[data-cart-page] .cart-line-total{min-width:0;font:400 23px/1.2 "PT Serif",Georgia,serif;white-space:nowrap;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+[data-cart-page] .cart-item-unit{font-size:11px;line-height:1.5;color:#77818a;margin-top:4px}
+[data-cart-page] .cart-item-actions{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap;justify-content:flex-end}
+[data-cart-page] .qty-control{border:1px solid #ddd6c9;border-radius:7px;overflow:hidden;background:#faf9f6}
+[data-cart-page] .qty-control button{width:31px;height:34px;font-size:17px}
+[data-cart-page] .qty-control button:hover{background:#efe9df}
+[data-cart-page] .qty-control span{min-width:24px;font-size:13px}
+[data-cart-page] .cart-remove{padding:6px 0;font-size:12px;color:#78818a;font-weight:500}
+[data-cart-page] .cart-remove:hover{color:#a33a32}
+[data-cart-page] .cart-summary{position:static;top:auto;padding:22px;border:1px solid #e0d8cb;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(7,24,42,.045);backdrop-filter:none}
+[data-cart-page] .cart-summary h2{font:400 26px/1.25 "PT Serif",Georgia,serif;margin:0 0 15px}
+[data-cart-page] .summary-row{font-size:13px;padding:10px 0;gap:10px}
+[data-cart-page] .summary-total{padding:18px 0;align-items:center;gap:8px}
+[data-cart-page] .summary-total strong{font:400 clamp(26px,3vw,34px)/1.15 "PT Serif",Georgia,serif;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+[data-cart-page] .cart-checkout-button,[data-cart-page] .checkout-submit{border-radius:8px;min-height:48px;font-size:13px;font-weight:700;box-shadow:none}
+[data-cart-page] .cart-continue-button{border-radius:8px;min-height:42px;font-size:12px}
+[data-cart-page] .cart-summary-note{font-size:12px;line-height:1.55;margin:10px 0 0;color:#6e7985}
+[data-cart-page] [data-catalog-cart-note]{padding:0 0 5px}
+[data-cart-page] .cart-payment-info{border:1px solid #e3ddd2;border-radius:12px;background:#fff;padding:15px 18px;color:#657381;font-size:12px;line-height:1.5}
+[data-cart-page] .cart-payment-info h3{font:600 13px/1.4 Manrope,Arial,sans-serif;color:#19334b;margin:0 0 10px}
+[data-cart-page] .cart-payment-options{display:flex;gap:6px;flex-wrap:wrap}
+[data-cart-page] .cart-payment-options span{border:1px solid #e0e4e7;border-radius:5px;padding:4px 8px;color:#40576c;background:#f8f9fa;white-space:nowrap;font-weight:600}
+[data-cart-page] .cart-payment-info p{margin:10px 0 5px}
+[data-cart-page] .cart-payment-info a{color:#526779;text-decoration:underline;text-underline-offset:3px}
+[data-cart-page] .commerce-shell:has(.cart-empty) .cart-payment-info,[data-cart-page].order-completed .cart-sidebar{display:none!important}
+[data-cart-page] .cart-empty{border-radius:12px}
+[data-cart-page] .checkout-panel{margin-top:18px;padding:24px;border:1px solid #e1dace;border-radius:14px;min-width:0}
+[data-cart-page] .checkout-panel h2{font-size:30px;line-height:1.2}
+[data-cart-page] .checkout-panel>p{font-size:13px;line-height:1.6;margin-bottom:14px}
+[data-cart-page] [data-checkout-identity]{color:#657381;padding:10px 12px;border-radius:7px;background:#f8f6f1}
+[data-cart-page] .checkout-grid-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+[data-cart-page] .checkout-column{gap:12px;min-width:0}
+[data-cart-page] .checkout-group-title{font:650 15px/1.45 Manrope,Arial,sans-serif;color:#17334c;margin:0 0 2px}
+[data-cart-page] .checkout-group-title span{font-size:11px;color:#78818a;font-weight:400;margin-left:5px}
+[data-cart-page] .checkout-org{border-top:1px solid #eee9df;padding-top:16px;gap:12px}
+[data-cart-page] .checkout-org-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+[data-cart-page] .field{min-width:0;gap:6px}
+[data-cart-page] .field label{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:#465a6d}
+[data-cart-page] .field input,[data-cart-page] .field select,[data-cart-page] .field textarea{box-sizing:border-box;border-radius:8px;font-size:14px;min-width:0;min-height:46px}
+[data-cart-page] .field textarea{min-height:76px}
+[data-cart-page] .checkout-legal-note{margin:18px 0 0;padding:12px 14px;border-radius:8px;background:#faf8f4;font-size:12px;line-height:1.65;color:#657381}
+[data-cart-page] .checkout-actions{margin-top:14px}
+[data-cart-page] .checkout-submit{flex:1}
+[data-cart-page] .checkout-cancel{border-radius:8px;min-height:48px;font-size:12px}
+@media(max-width:1150px){
+[data-cart-page] .commerce-shell{grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+[data-cart-page] .cart-item{grid-template-columns:86px minmax(0,1fr);gap:10px 13px}
+[data-cart-page] .cart-item-media{height:86px}
+[data-cart-page] .cart-item-side{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eeeae2;padding-top:10px}
+[data-cart-page] .cart-item-amount{text-align:left}
+[data-cart-page] .cart-line-total{text-align:left;font-size:21px}
+[data-cart-page] .cart-summary{padding:18px}
+}
+@media(max-width:940px){
+[data-cart-page] .checkout-grid-columns,[data-cart-page] .checkout-org-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:800px){
+[data-cart-page]{padding-top:25px;padding-bottom:44px}
+[data-cart-page] .commerce-head{grid-template-columns:1fr;gap:6px;margin-bottom:15px}
+[data-cart-page] .commerce-shell{grid-template-columns:minmax(0,1fr);gap:14px}
+[data-cart-page] .cart-main{display:contents}
+[data-cart-page] .cart-list{order:1}
+[data-cart-page] .cart-sidebar{order:2;position:static}
+[data-cart-page] .checkout-panel{order:3;margin-top:0;padding:18px}
+[data-cart-page] .order-success{order:4}
+[data-cart-page] .cart-summary{padding:19px}
+[data-cart-page] .cart-payment-info{padding:13px 16px}
+}
+@media(max-width:480px){
+[data-cart-page] .commerce-head h1{font-size:36px}
+[data-cart-page] .cart-item{grid-template-columns:74px minmax(0,1fr);padding:11px;gap:9px 11px}
+[data-cart-page] .cart-item-media{height:74px}
+[data-cart-page] .cart-item h3{font-size:18px}
+[data-cart-page] .cart-item-meta,[data-cart-page] .cart-item-details{font-size:11px}
+[data-cart-page] .cart-line-total{font-size:20px}
+[data-cart-page] .cart-item-actions{gap:8px}
+[data-cart-page] .qty-control button{width:30px;height:36px}
+[data-cart-page] .qty-control span{min-width:22px}
+[data-cart-page] .cart-remove{font-size:11px}
+[data-cart-page] .field input,[data-cart-page] .field select,[data-cart-page] .field textarea{font-size:16px}
+[data-cart-page] .checkout-panel h2{font-size:26px}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
@@ -23,29 +126,16 @@
 </div></header>
 <main class="commerce-page" data-cart-page><div class="container">
 <p class="commerce-breadcrumb"><a href="index.html">Главная</a> / Корзина</p>
-<div class="commerce-head"><div><p class="eyebrow">Ваш заказ</p><h1>Корзина</h1></div><p>Проверьте выбранные размеры и количество. Менеджер подтвердит наличие, стоимость доставки и сроки до оплаты.</p></div>
-<p class="shop-preview-notice" role="note">Тестовый режим · Приём заказов пока закрыт. Используйте только вымышленные данные.</p><div class="commerce-shell"><div><div class="cart-list" data-cart-list></div><div class="pay-methods" aria-label="Планируемые способы оплаты"><div class="pay-methods-head"><div><span class="pay-methods-kicker">ОПЛАТА ПОСЛЕ СОГЛАСОВАНИЯ</span><h3>Удобные способы оплаты</h3></div><span class="pay-methods-lock"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V9a5 5 0 0 1 10 0v4M16 19v3"/></svg></span></div><div class="pay-method-grid"><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M3 13h26M8 20h7M23 20h1"/></svg></span><div class="pay-method-copy"><strong>Банковская карта</strong><small>МИР, Visa, Mastercard российских банков</small></div><span class="pay-method-tag">Картой</span></div><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l19 11L7 27v-8l5-3-5-3z"/><path d="M7 5v8l19 3M7 27l19-11"/></svg></span><div class="pay-method-copy"><strong>Система быстрых платежей</strong><small>Через приложение вашего банка</small></div><span class="pay-method-tag">СБП</span></div><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="pay-method-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div><span class="pay-method-tag">Безнал</span></div></div><p class="pay-methods-note">Оплата картой и через СБП пока недоступна.</p></div>
+<div class="commerce-head"><div><h1>Корзина</h1></div><p>Проверьте выбранные товары и размеры.</p></div>
+<p class="shop-preview-notice" role="note">Тестовый режим · Приём заказов пока закрыт. Используйте только вымышленные данные.</p><div class="commerce-shell"><div class="cart-main"><div class="cart-list" data-cart-list></div>
 <section class="checkout-panel" data-checkout-panel hidden><h2>Оформление заказа</h2><p>Укажите контактные данные и способ получения. Оплата — после согласования заказа.</p>
-<p data-checkout-identity class="account-panel-lead" role="status">Можно оформить заказ без регистрации.</p><form data-checkout-form autocomplete="off"><div class="checkout-grid checkout-grid-columns">
-<div class="checkout-column">
-  <div class="field"><label>Имя / контактное лицо</label><input name="name" required maxlength="150" autocomplete="off"></div>
-  <div class="field"><label>Телефон</label><input name="phone" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" placeholder="+7 (___) ___-__-__"><small class="phone-input-hint">Код +7 добавится автоматически.</small></div>
-  <div class="field"><label>Способ получения</label><select name="delivery"><option>Доставка транспортной компанией</option><option>Самовывоз</option><option>Согласовать с менеджером</option></select></div>
-</div>
-<div class="checkout-column">
-  <div class="field"><label>Организация</label><input name="organization" maxlength="200" placeholder="Не обязательно"></div>
-  <div class="field"><label>Email</label><input name="email" type="email" maxlength="254" autocomplete="off" placeholder="Не обязательно"></div>
-  <div class="field"><label>ИНН</label><input name="inn" maxlength="12" pattern="[0-9]{10}|[0-9]{12}" inputmode="numeric" placeholder="Не обязательно"></div>
-</div>
-<div class="field full address-field"><label for="deliveryAddress">Адрес доставки</label><select data-saved-addresses aria-label="Сохранённые адреса" hidden></select><div class="address-combobox"><input id="deliveryAddress" name="address" autocomplete="off" placeholder="Введите город, улицу и дом" spellcheck="false" maxlength="300" aria-describedby="addressHint"><div class="address-suggestions" id="addressSuggestions" role="listbox" aria-label="Подсказки адресов" hidden></div></div><small id="addressHint" class="address-hint" role="status">Город, улица, дом, квартира или офис. Введите адрес вручную.</small></div>
-<div class="field full"><label>Комментарий</label><textarea name="comment" maxlength="1000" placeholder="Например: нужны счёт и договор на организацию"></textarea></div>
-</div><p data-checkout-status role="status" hidden></p><p class="account-panel-lead">Отправляя заявку, вы подтверждаете ознакомление с <a href="sale-terms.html" style="text-decoration:underline">условиями продажи</a> и <a href="privacy.html" style="text-decoration:underline">политикой обработки персональных данных</a>. Ваши данные используются для оформления и исполнения заказа.</p><div class="checkout-actions"><button class="checkout-submit" type="submit">Отправить заявку</button><button class="checkout-cancel" type="button" data-checkout-cancel>Отмена</button></div></form>
+<p data-checkout-identity class="account-panel-lead" role="status">Можно оформить заказ без регистрации.</p><form data-checkout-form autocomplete="off"><div class="checkout-grid checkout-grid-columns"><div class="checkout-column"><h3 class="checkout-group-title">Контактные данные</h3><div class="field"><label for="checkout-name">Имя / контактное лицо</label><input id="checkout-name" name="name" required maxlength="150" autocomplete="off"></div><div class="field"><label for="checkout-phone">Телефон</label><input id="checkout-phone" name="phone" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" placeholder="+7 (___) ___-__-__"><small class="phone-input-hint">Код +7 добавится автоматически.</small></div><div class="field"><label for="checkout-email">Email</label><input id="checkout-email" name="email" type="email" maxlength="254" autocomplete="off" placeholder="Не обязательно"></div></div><div class="checkout-column"><h3 class="checkout-group-title">Получение заказа</h3><div class="field"><label for="checkout-delivery">Способ получения</label><select id="checkout-delivery" name="delivery"><option>Доставка транспортной компанией</option><option>Самовывоз</option><option>Согласовать с менеджером</option></select></div><div class="field full address-field"><label for="deliveryAddress">Адрес доставки</label><select data-saved-addresses aria-label="Сохранённые адреса" hidden></select><div class="address-combobox"><input id="deliveryAddress" name="address" autocomplete="off" placeholder="Введите город, улицу и дом" spellcheck="false" maxlength="300" aria-describedby="addressHint"><div class="address-suggestions" id="addressSuggestions" role="listbox" aria-label="Подсказки адресов" hidden></div></div><small id="addressHint" class="address-hint" role="status">Город, улица, дом, квартира или офис. Введите адрес вручную.</small></div></div><div class="checkout-org field full"><h3 class="checkout-group-title">Для организаций <span>необязательно</span></h3><div class="checkout-org-grid"><div class="field"><label for="checkout-organization">Организация</label><input id="checkout-organization" name="organization" maxlength="200" placeholder="Не обязательно"></div><div class="field"><label for="checkout-inn">ИНН</label><input id="checkout-inn" name="inn" maxlength="12" pattern="[0-9]{10}|[0-9]{12}" inputmode="numeric" placeholder="Не обязательно"></div></div></div><div class="field full"><label for="checkout-comment">Комментарий</label><textarea id="checkout-comment" name="comment" maxlength="1000" placeholder="Например: нужны счёт и договор на организацию"></textarea></div></div><p data-checkout-status role="status" hidden></p><p class="account-panel-lead checkout-legal-note">Отправляя заявку, вы подтверждаете ознакомление с <a href="sale-terms.html" style="text-decoration:underline">условиями продажи</a> и <a href="privacy.html" style="text-decoration:underline">политикой обработки персональных данных</a>. Ваши данные используются для оформления и исполнения заказа.</p><div class="checkout-actions"><button class="checkout-submit" type="submit">Отправить заявку</button><button class="checkout-cancel" type="button" data-checkout-cancel>Отмена</button></div></form>
 </section>
 <section class="order-success" data-order-success hidden></section></div>
-<aside class="cart-summary" data-cart-summary></aside></div>
+<aside class="cart-sidebar"><div class="cart-summary" data-cart-summary></div><section class="cart-payment-info" aria-label="Способы оплаты"><h3>Способы оплаты</h3><div class="cart-payment-options"><span>Карта</span><span>СБП</span><span>По счёту</span></div><p>Оплата картой и через СБП пока недоступна.</p><a href="payment-delivery.html#payment">Подробнее об оплате</a></section></aside></div>
 </div></main>
 <footer class="site-footer"><div class="container footer-grid"><div class="brand footer-brand"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></div><div><h3>Каталог</h3><a href="catalog.html">Весь каталог</a><a href="gerb-rf.html">Герб РФ</a><a href="gerb-moskvy.html">Герб Москвы</a></div><div><h3>Покупателям</h3><a href="payment-delivery.html#payment">Оплата</a><a href="payment-delivery.html#delivery">Доставка</a><a href="payment-delivery.html#contacts">Контакты</a><a href="privacy.html">Политика обработки данных</a><a href="account.html">Личный кабинет</a><a href="cart.html">Корзина</a><a href="sale-terms.html">Условия продажи и возврата</a></div></div><div class="container legal-line"><span>© <span id="year"></span> Держава</span><span>Сайт не является официальным сайтом государственного органа.</span></div></footer>
-<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261128-checkoutpreview1" data-shop-runtime="true"></script>
+<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261128-cartdesign2" data-shop-runtime="true"></script>
 
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
