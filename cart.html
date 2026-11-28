@@ -348,6 +348,44 @@
 @media(max-width:1000px){[data-cart-page] .cart-summary,[data-cart-page] .cart-payment-info{padding:19px}[data-cart-page] .summary-total{padding:16px 0 10px}}
 @media(max-width:380px){[data-cart-page] .summary-total strong{font-size:23px}[data-cart-page] .summary-total-label small{font-size:11px}}
 </style>
+<style>
+/* Cart typography: override legacy commerce tracking, keep brand typefaces. */
+[data-cart-page] .commerce-shell{font-family:"Manrope",Arial,sans-serif;letter-spacing:normal;font-kerning:normal}
+[data-cart-page] .commerce-head h1,
+[data-cart-page] .checkout-panel h2,
+[data-cart-page] .cart-summary h2,
+[data-cart-page] .cart-payment-info h3,
+[data-cart-page] .cart-item h3{font-family:"PT Serif",Georgia,serif;letter-spacing:normal!important;font-kerning:normal;font-weight:400}
+[data-cart-page] .checkout-panel h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
+[data-cart-page] .checkout-panel .field label{letter-spacing:normal!important;font-size:13px!important;font-weight:600!important;line-height:1.4!important;text-transform:none}
+[data-cart-page] .checkout-group-title{font-size:15px;line-height:1.4;font-weight:600;letter-spacing:normal}
+[data-cart-page] .checkout-panel .field :is(input,select,textarea){letter-spacing:normal!important;font-size:14px!important;font-weight:400!important;line-height:1.45!important}
+[data-cart-page] .checkout-panel .field input::placeholder,
+[data-cart-page] .checkout-panel .field textarea::placeholder{letter-spacing:normal;color:#79838c;opacity:1}
+[data-cart-page] .checkout-org>summary,
+[data-cart-page] .checkout-org>summary span,
+[data-cart-page] .checkout-comment label span,
+[data-cart-page] .checkout-email-hint,
+[data-cart-page] .address-hint{letter-spacing:normal!important}
+[data-cart-page] .cart-item-meta,
+[data-cart-page] .cart-item-details,
+[data-cart-page] .summary-row,
+[data-cart-page] .cart-summary-note,
+[data-cart-page] .cart-payment-copy,
+[data-cart-page] .cart-payment-status,
+[data-cart-page] .checkout-legal-note{letter-spacing:normal!important;line-height:1.5!important}
+[data-cart-page] .cart-payment-copy strong{font-weight:600;font-size:14px}
+[data-cart-page] .summary-total-label>span{font-size:15px!important;font-weight:600!important;letter-spacing:normal!important}
+[data-cart-page] .summary-total strong,
+[data-cart-page] .cart-line-total{letter-spacing:normal;font-variant-numeric:lining-nums tabular-nums;font-kerning:normal}
+[data-cart-page] :is(.cart-checkout-button,.cart-continue-button,.checkout-submit,.checkout-cancel,.cart-remove){letter-spacing:normal!important;font-weight:600!important}
+[data-cart-page] .checkout-email-hint,[data-cart-page] .checkout-panel .address-hint{font-size:12px;line-height:1.45}
+[data-cart-page] .checkout-legal-note{font-size:13px!important}
+@media(max-width:620px){
+[data-cart-page] .checkout-panel .field :is(input,select,textarea){font-size:16px!important}
+[data-cart-page] .checkout-legal-note{font-size:12px!important}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
