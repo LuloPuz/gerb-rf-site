@@ -1,11 +1,11 @@
 (()=>{
  'use strict';
  const form=document.querySelector('[data-checkout-form]');
- const inn=form?.elements.inn,org=form?.elements.organization,enabled=form?.querySelector('[data-dadata-enabled]'),hint=document.getElementById('innHint');
- if(location.origin!=='https://gerbrf.ru'||!inn||!org||!enabled||!hint)return;
+ const inn=form?.elements.inn,org=form?.elements.organization,hint=document.getElementById('innHint');
+ if(location.origin!=='https://gerbrf.ru'||!inn||!org||!hint)return;
  let timer,controller,seq=0,lastAuto='',lastQuery='',manualEdit=false;
  const initial='10 или 12 цифр';
- const visible=()=>enabled.checked&&!inn.closest('[hidden]')&&inn.closest('details')?.open;
+ const visible=()=>!inn.closest('[hidden]')&&inn.closest('details')?.open;
  function cancel(){seq++;clearTimeout(timer);controller?.abort();controller=null;}
  async function lookup(query,id){
    if(id!==seq||!visible()||inn.value.trim()!==query)return;
@@ -38,7 +38,6 @@
  inn.addEventListener('input',schedule);
  inn.addEventListener('change',schedule);
  org.addEventListener('input',()=>{manualEdit=!!org.value;cancel();lastAuto='';lastQuery='';hint.textContent=initial;});
- enabled.addEventListener('change',()=>{cancel();hint.textContent=initial;});
  inn.closest('details')?.addEventListener('toggle',()=>{if(!inn.closest('details').open)cancel();});
  form.addEventListener('submit',cancel);
  form.addEventListener('reset',()=>{cancel();lastAuto='';lastQuery='';manualEdit=false;hint.textContent=initial;});
