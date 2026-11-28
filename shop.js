@@ -279,10 +279,10 @@
     summary.innerHTML='<h2>Ваш заказ</h2>'+
       '<div class="summary-row"><span>Товаров</span><strong>'+cartCount()+' шт.</strong></div>'+
       '<div class="summary-row"><span>Доставка</span><strong>Уточняется</strong></div>'+
-      '<div class="summary-total"><span>Итого</span><strong>'+money(cartTotal())+'</strong><small>Без учёта доставки</small></div>'+
+      '<div class="summary-total"><div class="summary-total-label"><span>Итого</span><small>Без учёта доставки</small></div><strong>'+money(cartTotal())+'</strong></div>'+
+      '<p class="cart-summary-note">Оплата после согласования заказа.</p>'+
       '<button class="cart-checkout-button" type="button" data-open-checkout>Перейти к оформлению</button>'+
-      '<a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>'+
-      '<p class="cart-summary-note">Оплата после согласования заказа.</p>';
+      '<a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>';
 
     list.querySelectorAll('[data-cart-index]').forEach(row=>{
       const i=Number(row.dataset.cartIndex);
