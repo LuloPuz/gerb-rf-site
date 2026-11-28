@@ -2,14 +2,14 @@
   'use strict';
   const input=document.getElementById('deliveryAddress'),list=document.getElementById('addressSuggestions'),hint=document.getElementById('addressHint');
   if(!input||!list||!hint)return;
-  const form=input.form, enabled=form?.querySelector('[data-dadata-enabled]');
-  if(location.origin!=='https://gerbrf.ru'||!enabled)return; // manual input always works
+  const form=input.form;
+  if(location.origin!=='https://gerbrf.ru'||!form)return; // manual input always works
   const manual='Адрес можно указать вручную, включая квартиру или офис.';
   const endpoint='/api/suggest/address';
   const cache=new Map();
   let timer=null,controller=null,sequence=0,rows=[],active=-1,chosen='',composing=false,focused=false;
   input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');
-  hint.textContent=manual;
+  hint.textContent='Начните вводить адрес — появятся подсказки.';
   function close(){list.hidden=true;list.replaceChildren();rows=[];active=-1;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
   function cancel(){sequence++;clearTimeout(timer);controller?.abort();controller=null;close();}
   function choose(i){
@@ -34,7 +34,7 @@
     list.appendChild(fragment);list.hidden=false;input.setAttribute('aria-expanded','true');hint.textContent='Выберите подходящий вариант или продолжите ввод.';
   }
   async function request(query,id){
-    if(id!==sequence||!focused||!enabled.checked||input.closest('[hidden]'))return;
+    if(id!==sequence||!focused||input.closest('[hidden]'))return;
     if(cache.has(query)){render(cache.get(query));return;}
     const c=new AbortController();controller=c;const timeout=setTimeout(()=>c.abort(),6000);
     hint.textContent='Ищем адрес…';
@@ -48,9 +48,9 @@
     }catch(_){if(id===sequence&&focused){close();hint.textContent='Подсказки сейчас недоступны. '+manual;}}
     finally{clearTimeout(timeout);if(controller===c)controller=null;}
   }
-  function schedule(){cancel();if(composing||!focused||!enabled.checked||input.closest('[hidden]'))return;const query=input.value.trim();if(query===chosen||query.length<3||query.length>200||/(?:^|[\s,])(?:кв(?:артира)?|офис|подъезд|этаж|домофон)\.?\s*\d/i.test(query)){hint.textContent=manual;return;}const id=sequence;timer=setTimeout(()=>request(query,id),400);}
+  function schedule(){cancel();if(composing||!focused||input.closest('[hidden]'))return;const query=input.value.trim();if(query===chosen||query.length<3||query.length>200||/(?:^|[\s,])(?:кв(?:артира)?|офис|подъезд|этаж|домофон|помещение)\.?(?:[\s,]|$)/iu.test(query)||/@|\+7\s*\d|\d{10,}/.test(query)||(chosen&&/(?:^|[\s,])д\.?\s*\d/iu.test(chosen)&&query.startsWith(chosen)&&/^[\s,]/.test(query.slice(chosen.length)))){hint.textContent=manual;return;}const id=sequence;timer=setTimeout(()=>request(query,id),400);}
   input.addEventListener('focus',()=>{focused=true;});
-  input.addEventListener('input',()=>{chosen='';schedule();});
+  input.addEventListener('input',schedule);
   input.addEventListener('compositionstart',()=>{composing=true;cancel();});
   input.addEventListener('compositionend',()=>{composing=false;schedule();});
   input.addEventListener('blur',()=>{focused=false;cancel();});
@@ -60,7 +60,6 @@
     else if(e.key==='ArrowUp'){e.preventDefault();highlight(active<0?rows.length-1:active-1);}
     else if(e.key==='Enter'){e.preventDefault();choose(active<0?0:active);}
   });
-  enabled.addEventListener('change',()=>{cancel();cache.clear();hint.textContent=enabled.checked?'Введите город, улицу и дом — предложим варианты.':manual;});
   form?.querySelector('[data-saved-addresses]')?.addEventListener('change',()=>{cancel();chosen=input.value;hint.textContent=manual;});
   form?.querySelector('[data-checkout-cancel]')?.addEventListener('click',cancel);
   window.addEventListener('pagehide',()=>{cancel();cache.clear();});
