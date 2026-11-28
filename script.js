@@ -128,27 +128,27 @@
   document.body.appendChild(panel);
   const contactStyle=document.createElement('style');
   contactStyle.textContent=`
-    body .site-quick-contact{flex:0 0 auto;display:grid;gap:10px;margin-top:12px;padding:16px;border:1px solid #e1d9c9;border-radius:11px;background:#fff}
+    body .site-quick-contact{flex:0 0 auto;display:grid;gap:11px;margin-top:16px;padding:18px;border:1px solid #1c354a;border-radius:12px;background:linear-gradient(145deg,#142c43,#0a1c2d);color:#fff;box-shadow:0 4px 14px rgba(7,24,42,.10)}
     body .sq-contact-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    body .sq-contact-head strong{font:600 14px/1.4 Manrope,Arial,sans-serif;color:#14283a}
-    body .sq-contact-head a{font:500 11px/1.4 Manrope,Arial,sans-serif;color:#80602d;text-decoration:underline;text-underline-offset:3px}
-    body .sq-phone{display:flex;align-items:center;gap:9px;color:#10283f;font:600 19px/1.4 Manrope,Arial,sans-serif;white-space:nowrap;text-decoration:none}
-    body .sq-phone svg{width:17px;height:17px;flex:0 0 17px;color:#9a773d}
-    body .sq-email{display:flex;align-items:center;gap:9px;color:#10283f;font:500 14px/1.45 Manrope,Arial,sans-serif;text-decoration:none;min-width:0}
-    body .sq-email svg{width:17px;height:17px;flex:0 0 17px;color:#9a773d}
+    body .sq-contact-head strong{font:600 16px/1.4 Manrope,Arial,sans-serif;color:#fff}
+    body .sq-contact-head a{font:500 12px/1.4 Manrope,Arial,sans-serif;color:#e7c680;text-decoration:underline;text-underline-offset:3px}
+    body .sq-phone{display:flex;align-items:center;gap:10px;color:#fff;font:600 21px/1.4 Manrope,Arial,sans-serif;white-space:nowrap;text-decoration:none}
+    body .sq-phone svg{width:17px;height:17px;flex:0 0 17px;color:#e2bc70}
+    body .sq-email{display:flex;align-items:center;gap:10px;color:#f1f3f5;font:500 15px/1.45 Manrope,Arial,sans-serif;text-decoration:none;min-width:0}
+    body .sq-email svg{width:17px;height:17px;flex:0 0 17px;color:#e2bc70}
     body .sq-email span{min-width:0;overflow-wrap:anywhere}
-    body .sq-email:hover,body .sq-phone:hover{color:#80602d}
-    body .sq-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-    body .sq-messenger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:62px;padding:7px 3px;box-sizing:border-box;border:1px solid #e6e0d6;border-radius:8px;background:#fff;font:600 10px/1.3 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer}
+    body .sq-email:hover,body .sq-phone:hover{color:#f2ce84}
+    body .sq-messenger-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:3px;padding-top:13px;border-top:1px solid rgba(255,255,255,.15)}
+    body .sq-messenger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:66px;padding:9px 3px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;background:#fff;font:600 12px/1.3 Manrope,Arial,sans-serif;text-decoration:none;cursor:pointer}
     body .sq-messenger svg{width:22px;height:22px;flex:0 0 22px}
-    body .sq-wa{color:#16864b}body .sq-tg{color:#168ac3}body .sq-max{color:#5549cc}
+    body .sq-wa{color:#087a42;background:#edf9f0}body .sq-tg{color:#0875a9;background:#eef7fd}body .sq-max{color:#5144bd;background:#f2efff}
     body .sq-max-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#5549cc;color:white;font:700 14px/1 Arial,sans-serif}
     body .sq-messenger:hover{border-color:currentColor;background:#fbfaf6}
-    body .sq-contact-note{margin:0;color:#65717b;font:400 11px/1.4 Manrope,Arial,sans-serif}
+    body .sq-contact-note{margin:0;color:#c1cbd5;font:400 11px/1.4 Manrope,Arial,sans-serif}
     body .site-quick-contact a:focus-visible,body .site-quick-contact button:focus-visible{outline:2px solid #98763d;outline-offset:2px}
     body .site-quick-links{flex-shrink:0}
     body .site-quick-account{flex-shrink:0}
-    @media(max-height:850px),(max-width:720px){body .site-quick-links a{min-height:44px!important;padding:8px 4px!important}body .site-quick-contact{padding:12px;margin-top:8px;gap:8px}body .sq-phone{font-size:17px}body .sq-messenger{min-height:54px}body .site-quick-account{padding-top:12px!important}}
+    @media(max-height:850px),(max-width:720px){body .site-quick-links a{min-height:44px!important;padding:8px 4px!important}body .site-quick-contact{padding:14px;margin-top:10px;gap:8px}body .sq-phone{font-size:18px}body .sq-email{font-size:14px}body .sq-messenger-grid{padding-top:10px}body .sq-messenger{min-height:58px;font-size:11px}body .site-quick-account{padding-top:12px!important}}
   `;
   document.head.appendChild(contactStyle);
   panel.querySelector('[data-copy-max]')?.addEventListener('click',async()=>{
