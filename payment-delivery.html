@@ -35,6 +35,43 @@ html.service-info-page,body.service-info-body{overflow-x:clip;overflow-y:visible
 .service-section:target{border-color:#b69a61}
 .service-email{color:#07182a;font-size:clamp(16px,2.5vw,21px);font-weight:500;text-decoration:none!important;overflow-wrap:anywhere}.service-email:hover{color:#98763d}@media(max-width:420px){.service-nav{gap:6px}.service-nav a{padding:10px 6px;font-size:13px;min-width:0}}
 @media(max-width:720px){.service-page{padding:24px 0 44px}.service-info-page{--service-header-height:145px}.service-section h2{font-size:27px}.service-nav a{flex:1;text-align:center}}
+.service-page .cart-payment-info{border:1px solid #e3ddd2;border-radius:12px;background:#fff;padding:20px 24px;color:#657381;font-size:13px;line-height:1.5;min-width:0}
+.service-page .cart-payment-info h3{font:400 23px/1.2 "PT Serif",Georgia,serif;color:#10283f;margin:0 0 12px}
+.service-page .cart-payment-options{display:grid;gap:0}
+.service-page .cart-payment-row{display:flex;align-items:center;gap:11px;padding:11px 0;min-width:0}
+.service-page .cart-payment-row+.cart-payment-row{border-top:1px solid #eee9e1}
+.service-page .cart-payment-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:8px;background:#f1f3f5;color:#17354f}
+.service-page .cart-payment-icon svg{width:25px;height:25px}
+.service-page .cart-payment-copy{display:grid;gap:3px;min-width:0}
+.service-page .cart-payment-copy strong{font:650 14px/1.35 Manrope,Arial,sans-serif;color:#17334b;overflow-wrap:anywhere}
+.service-page .cart-payment-copy small{font:400 12px/1.45 Manrope,Arial,sans-serif;color:#697681;overflow-wrap:anywhere}
+.service-page .cart-payment-info .cart-payment-status{margin:10px 0 9px;padding-top:11px;border-top:1px solid #eee9e1;font-size:12px;line-height:1.55;color:#657381}
+.service-page .cart-payment-cards{align-items:flex-start}
+.service-page .cart-payment-cards .cart-payment-copy{width:100%}
+.service-page .cart-payment-brands{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.service-page .cart-brand-logo{display:grid;place-items:center;width:66px;height:40px;border:1px solid #e6e4de;border-radius:7px;background:#fff;box-sizing:border-box}
+.service-page .cart-brand-logo svg{display:block;width:58px;height:36px}
+.service-page .cart-sbp-logo{background:#fff;border:1px solid #e6e4de;box-sizing:border-box}
+.service-page .cart-sbp-logo svg{width:29px;height:29px}
+
+.service-page #payment .cart-payment-info{margin:20px 0 24px;padding:20px 24px;background:#fcfbf9}
+.service-page #payment .cart-payment-info h3{margin:0 0 12px}
+.service-page #payment .cart-payment-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.service-page #payment .cart-payment-row{align-items:flex-start;flex-direction:column;gap:10px;border:1px solid #e5dfd5;background:#fff;border-radius:9px;padding:14px 12px;min-width:0}
+.service-page #payment .cart-payment-row+.cart-payment-row{border-top:1px solid #e5dfd5}
+.service-page #payment .cart-payment-copy strong{font-size:14px}
+.service-page #payment .cart-payment-brands{gap:5px}
+.service-page #payment .cart-brand-logo{width:50px;height:32px}
+.service-page #payment .cart-brand-logo svg{width:44px;height:28px}
+.service-page #payment .cart-payment-status{font-size:13px;margin:14px 0 0;padding-top:12px}
+@media(max-width:760px){
+.service-page #payment .cart-payment-info{padding:15px}
+.service-page #payment .cart-payment-options{grid-template-columns:1fr;gap:8px}
+.service-page #payment .cart-payment-row{flex-direction:row;align-items:center;padding:12px}
+.service-page #payment .cart-payment-cards{align-items:flex-start}
+.service-page #payment .cart-brand-logo{width:66px;height:40px}
+.service-page #payment .cart-brand-logo svg{width:58px;height:36px}
+}
 </style>
 </head>
 <body class="service-info-body">
@@ -61,7 +98,47 @@ html.service-info-page,body.service-info-body{overflow-x:clip;overflow-y:visible
 <h3>Оплата заказа</h3><p>После оформления заказа менеджер уточнит наличие, сроки и итоговую стоимость с учётом доставки. Оплата производится после согласования заказа.</p>
 <h3>Для организаций и индивидуальных предпринимателей</h3>
 <p>Для организаций и ИП предусмотрена оплата по счёту.</p>
-<div class="pay-methods" aria-label="Планируемые способы оплаты"><div class="pay-methods-head"><div><span class="pay-methods-kicker">ОПЛАТА ПОСЛЕ СОГЛАСОВАНИЯ</span><h3>Удобные способы оплаты</h3></div><span class="pay-methods-lock"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V9a5 5 0 0 1 10 0v4M16 19v3"/></svg></span></div><div class="pay-method-grid"><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="3"/><path d="M3 13h26M8 20h7M23 20h1"/></svg></span><div class="pay-method-copy"><strong>Банковская карта</strong><small>МИР, Visa, Mastercard российских банков</small></div><span class="pay-method-tag">Картой</span></div><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l19 11L7 27v-8l5-3-5-3z"/><path d="M7 5v8l19 3M7 27l19-11"/></svg></span><div class="pay-method-copy"><strong>Система быстрых платежей</strong><small>Через приложение вашего банка</small></div><span class="pay-method-tag">СБП</span></div><div class="pay-method"><span class="pay-method-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="pay-method-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div><span class="pay-method-tag">Безнал</span></div></div><p class="pay-methods-note">Оплата картой и через СБП пока недоступна.</p></div><h3>Изготовление по индивидуальным параметрам</h3>
+<div class="cart-payment-info" aria-label="Планируемые способы оплаты"><h3>Способы оплаты</h3><div class="cart-payment-options"><div class="cart-payment-row cart-payment-cards"><div class="cart-payment-copy"><strong>Банковская карта</strong><small>Карты российских банков</small><div class="cart-payment-brands"><span class="cart-brand-logo" role="img" aria-label="Мир"><svg viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+
+<g id="Page-1">
+	<g id="Artboard" transform="translate(-91.000000, -154.000000)">
+		<g id="Group" transform="translate(91.000000, 154.000000)">
+			<path id="Combined-Shape" fill="#37A72E" d="M544.1,240.5v108h60v-64h68c28.6-0.2,52.9-18.5,62.1-44H544.1z"/>
+			
+				<linearGradient id="service-mir-gradient" gradientUnits="userSpaceOnUse" x1="362.4047" y1="275.4307" x2="363.4047" y2="275.4307" gradientTransform="matrix(201.7633 0 0 -79 -72583.8438 21950.0254)">
+				<stop  offset="0" style="stop-color:#00A0E5"/>
+				<stop  offset="1" style="stop-color:#0077C3"/>
+			</linearGradient>
+			<path id="Combined-Shape_1_" fill="url(#service-mir-gradient)" d="M536.1,151.5c3.5,44.1,45.3,79,96.3,79c0.2,0,104.3,0,104.3,0
+				c0.8-4,1.2-8.2,1.2-12.5c0-36.6-29.5-66.2-66-66.5L536.1,151.5z"/>
+			<path id="Combined-Shape_2_" fill="#37A72E" d="M447.3,229.4l0-0.1L447.3,229.4c0.7-1.2,1.8-1.9,3.2-1.9c2,0,3.5,1.6,3.6,3.5l0,0
+				v116.5h60v-196h-60c-7.6,0.3-16.2,5.8-19.4,12.7L387,266.6c-0.1,0.4-0.3,0.8-0.5,1.2l0,0l0,0c-0.7,1-1.9,1.7-3.3,1.7
+				c-2.2,0-4-1.8-4-4v-114h-60v196h60v0c7.5-0.4,15.9-5.9,19.1-12.7l49-105.1C447.2,229.6,447.3,229.5,447.3,229.4L447.3,229.4z"/>
+			<path id="Combined-Shape_3_" fill="#37A72E" d="M223.3,232.8l-35.1,114.7H145L110,232.7c-0.3-1.8-1.9-3.2-3.9-3.2
+				c-2.2,0-3.9,1.8-3.9,3.9c0,0,0,0,0,0l0,114h-60v-196h51.5H109c11,0,22.6,8.6,25.8,19.1l29.2,95.5c1.5,4.8,3.8,4.7,5.3,0
+				l29.2-95.5c3.2-10.6,14.8-19.1,25.8-19.1h15.3h51.5v196h-60v-114c0,0,0,0,0-0.1c0-2.2-1.8-3.9-3.9-3.9
+				C225.2,229.5,223.6,230.9,223.3,232.8L223.3,232.8z"/>
+		</g>
+	</g>
+</g>
+</svg></span><span class="cart-brand-logo" role="img" aria-label="Visa"><svg viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M489.823 143.111C442.988 143.111 401.134 167.393 401.134 212.256C401.134 263.706 475.364 267.259 475.364 293.106C475.364 303.989 462.895 313.731 441.6 313.731C411.377 313.731 388.789 300.119 388.789 300.119L379.123 345.391C379.123 345.391 405.145 356.889 439.692 356.889C490.898 356.889 531.19 331.415 531.19 285.784C531.19 231.419 456.652 227.971 456.652 203.981C456.652 195.455 466.887 186.114 488.122 186.114C512.081 186.114 531.628 196.014 531.628 196.014L541.087 152.289C541.087 152.289 519.818 143.111 489.823 143.111ZM61.3294 146.411L60.1953 153.011C60.1953 153.011 79.8988 156.618 97.645 163.814C120.495 172.064 122.122 176.868 125.971 191.786L167.905 353.486H224.118L310.719 146.411H254.635L198.989 287.202L176.282 167.861C174.199 154.203 163.651 146.411 150.74 146.411H61.3294ZM333.271 146.411L289.275 353.486H342.756L386.598 146.411H333.271ZM631.554 146.411C618.658 146.411 611.825 153.318 606.811 165.386L528.458 353.486H584.542L595.393 322.136H663.72L670.318 353.486H719.805L676.633 146.411H631.554ZM638.848 202.356L655.473 280.061H610.935L638.848 202.356Z" fill="#1434CB"/>
+</svg></span><span class="cart-brand-logo" role="img" aria-label="Mastercard"><svg viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M465.738 113.525H313.812V386.475H465.738V113.525Z" fill="#FF5A00"/>
+<path d="M323.926 250C323.926 194.545 349.996 145.326 390 113.525C360.559 90.3769 323.42 76.3867 282.91 76.3867C186.945 76.3867 109.297 154.035 109.297 250C109.297 345.965 186.945 423.614 282.91 423.614C323.42 423.614 360.559 409.623 390 386.475C349.94 355.123 323.926 305.455 323.926 250Z" fill="#EB001B"/>
+<path d="M670.711 250C670.711 345.965 593.062 423.614 497.098 423.614C456.588 423.614 419.449 409.623 390.008 386.475C430.518 354.618 456.082 305.455 456.082 250C456.082 194.545 430.012 145.326 390.008 113.525C419.393 90.3769 456.532 76.3867 497.041 76.3867C593.062 76.3867 670.711 154.541 670.711 250Z" fill="#F79E1B"/>
+</svg></span></div></div></div><div class="cart-payment-row"><span class="cart-payment-icon cart-sbp-logo" role="img" aria-label="СБП"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<g id="SBP.svg">
+<path id="Vector" d="M6.25 10.1196L10.4884 17.6954V22.3165L6.25496 29.8774L6.25 10.1196V10.1196" fill="#5B57A2"/>
+<path id="Vector_2" d="M22.5244 14.9394L26.4959 12.5051L34.6239 12.4976L22.5244 19.9097V14.9394V14.9394" fill="#D90751"/>
+<path id="Vector_3" d="M22.4997 10.0735L22.5222 20.1036L18.2739 17.4932V2.5L22.4997 10.0735V10.0735" fill="#FAB718"/>
+<path id="Vector_4" d="M34.6216 12.4954L26.4934 12.503L22.4997 10.0735L18.2739 2.5L34.6216 12.4954V12.4954" fill="#ED6F26"/>
+<path id="Vector_5" d="M22.5222 29.9197V25.0534L18.2739 22.4926L18.2762 37.5007L22.5222 29.9197V29.9197" fill="#63B22F"/>
+<path id="Vector_6" d="M26.4853 27.5074L10.4881 17.6954L6.25 10.1196L34.6059 27.4975L26.4853 27.5074V27.5074" fill="#1487C9"/>
+<path id="Vector_7" d="M18.2787 37.4981L22.5241 29.917L26.4857 27.505L34.6064 27.4951L18.2787 37.4981V37.4981" fill="#017F36"/>
+<path id="Vector_8" d="M6.25489 29.8764L18.31 22.4915L14.2571 20.0049L10.4883 22.3154L6.25489 29.8764V29.8764" fill="#984995"/>
+</g>
+</svg></span><div class="cart-payment-copy"><strong>Система быстрых платежей</strong><small>Через приложение вашего банка</small></div></div><div class="cart-payment-row"><span class="cart-payment-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="cart-payment-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div></div></div><p class="cart-payment-status">Оплата картой и через СБП пока недоступна.</p></div><h3>Изготовление по индивидуальным параметрам</h3>
 <p>Стоимость, сроки изготовления и условия оплаты определяются после согласования характеристик изделия.</p>
 </section>
 <section class="service-section" id="delivery" aria-labelledby="delivery-title">
