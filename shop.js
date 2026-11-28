@@ -272,18 +272,17 @@
       '<div class="cart-item-info"><h3><a href="'+esc(safePath(item.url,true))+'">'+esc(item.title)+'</a></h3><div class="cart-item-meta cart-finish">'+esc(item.finish)+'</div>'+
       '<div class="cart-item-details"><span>Размер: <strong>'+esc(item.size)+'</strong></span>'+
       (item.sku?'<span>арт. '+esc(item.sku)+'</span>':'')+'</div></div>'+
-      '<div class="cart-item-side"><div class="cart-item-amount"><div class="cart-line-total">'+money(item.price*item.qty)+'</div>'+
-      (Number(item.qty)>1?'<div class="cart-item-unit">'+money(item.price)+' / шт.</div>':'')+'</div>'+
-      '<div class="cart-item-actions"><div class="qty-control" role="group" aria-label="Количество товара"><button type="button" data-qty="-1" aria-label="Уменьшить количество">−</button><span>'+esc(item.qty)+'</span><button type="button" data-qty="1" aria-label="Увеличить количество">+</button></div><button class="cart-remove" type="button" data-remove aria-label="Удалить товар">Удалить</button></div></div></article>';}).join('');
+      '<div class="cart-item-side"><div class="cart-item-actions"><div class="qty-control" role="group" aria-label="Количество товара"><button type="button" data-qty="-1" aria-label="Уменьшить количество"'+(Number(item.qty)<=1?' disabled':'')+'>−</button><span>'+esc(item.qty)+'</span><button type="button" data-qty="1" aria-label="Увеличить количество"'+(Number(item.qty)>=100?' disabled':'')+'>+</button></div><button class="cart-remove" type="button" data-remove aria-label="Удалить товар"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg><span>Удалить</span></button></div>'+
+      '<div class="cart-item-amount"><div class="cart-line-total">'+money(item.price*item.qty)+'</div>'+
+      (Number(item.qty)>1?'<div class="cart-item-unit">'+money(item.price)+' / шт.</div>':'')+'</div></div></article>';}).join('');
 
     summary.innerHTML='<h2>Ваш заказ</h2>'+
-      '<div class="summary-row"><span>Позиций</span><strong>'+items.length+'</strong></div>'+
-      '<div class="summary-row"><span>Количество</span><strong>'+cartCount()+'</strong></div>'+
-      '<div class="summary-row"><span>Доставка</span><strong>Уточняется</strong></div>'+
-      '<div class="summary-total"><span>Итого</span><strong>'+money(cartTotal())+'</strong></div>'+
+      '<div class="summary-row"><span>Товаров</span><strong>'+cartCount()+' шт.</strong></div>'+
+      '<div class="summary-row"><span>Доставка</span><strong>Согласовывается</strong></div>'+
+      '<div class="summary-total"><span>Итого без доставки</span><strong>'+money(cartTotal())+'</strong></div>'+
       '<button class="cart-checkout-button" type="button" data-open-checkout>Перейти к оформлению</button>'+
       '<a class="cart-continue-button" href="catalog.html">← Продолжить покупки</a>'+
-      '<p class="cart-summary-note">Оплата после согласования заказа. Доставка рассчитывается отдельно.</p>';
+      '<p class="cart-summary-note">Оплата после согласования заказа.</p>';
 
     list.querySelectorAll('[data-cart-index]').forEach(row=>{
       const i=Number(row.dataset.cartIndex);
