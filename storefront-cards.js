@@ -4,7 +4,7 @@ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undef
 const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
 const productUrl=sku=>'product.html?sku='+encodeURIComponent(sku);
 const layoutCheck=new URLSearchParams(location.search).get('layout')==='check';
-function image(id,alt){const im=node('img');im.src='/api/catalog/photo?id='+encodeURIComponent(id);im.alt=alt;im.decoding='async';return im;}
+function image(id,alt){const im=node('img');const url='/api/catalog/photo?id='+encodeURIComponent(id);im.alt=alt;im.decoding='async';im.loading='lazy';im.srcset=url+'&width=640 1x, '+url+'&width=960 2x';im.src=url+'&width=640';im.addEventListener('error',()=>{im.removeAttribute('srcset');im.src=url;},{once:true});return im;}
 function legacyImage(src,alt){const u=new URL(src,location.origin);if(u.origin!==location.origin||!/\.(png|jpe?g|webp)$/i.test(u.pathname))throw Error('Invalid image');const im=node('img');im.src=u.pathname+u.search;im.alt=alt;im.decoding='async';return im;}
 export function finishFields(finish){
  const parts=String(finish||'').split(' · ').filter(Boolean);
