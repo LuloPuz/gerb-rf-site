@@ -462,7 +462,9 @@
       else if(comparison.changed.length)note='Цены изменились. Подтвердите обновление стоимости корзины.';
       else if(!catalogSnapshot.intakeEnabled)note='Приём заказов пока закрыт.';
     }else note=catalogState==='draft'?'Тестовый каталог. Приём заказов закрыт.':catalogState==='closed'?'Каталог закрыт. Корзина сохранена.':catalogState==='pending'?'Проверяем актуальные цены…':'Не удалось проверить каталог. Обновите страницу.';
-    button.disabled=!!note;
+    // Permit viewing the checkout form while order intake is closed; submission remains guarded.
+    const previewOnly=catalogState==='published'&&catalogSnapshot?.intakeEnabled===false&&comparison&&!comparison.missing.length&&!comparison.changed.length;
+    button.disabled=!!note&&!previewOnly;
     if(note){
       const el=document.createElement('p');el.className='cart-summary-note';el.dataset.catalogCartNote='';el.textContent=note;button.insertAdjacentElement('beforebegin',el);
     }
