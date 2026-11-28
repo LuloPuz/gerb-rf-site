@@ -43,8 +43,8 @@
   const isHome=path===''||path==='index.html';
   nav.setAttribute('aria-label','Основная навигация');
   if(!header.hasAttribute('data-static-header')) nav.innerHTML=
-    '<a href="'+(isHome?'#production':'index.html#production')+'">Производство</a>'+
     '<a href="payment-delivery.html#contacts">Контакты</a>';
+  nav.querySelectorAll('a[href="#production"],a[href="index.html#production"]').forEach(a=>a.remove());
 
   const footer=document.querySelector('.site-footer');
   if(footer && !footer.id) footer.id='contacts';
@@ -107,7 +107,6 @@
       '<a href="catalog.html?q=%D0%B3%D0%B5%D1%80%D0%B1+%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D1%8B"><span>Герб Москвы</span></a>'+
       '<a href="catalog.html?section=subjects"><span>Субъекты и города РФ</span></a>'+
       '<a href="catalog.html?section=agencies"><span>Ведомства РФ</span></a>'+
-      '<a href="index.html#production"><span>Производство</span></a>'+
       '<a href="payment-delivery.html#contacts"><span>Контакты</span></a>'+
     '</nav>'+
     '<div class="site-quick-account">'+
