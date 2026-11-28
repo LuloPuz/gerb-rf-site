@@ -132,7 +132,7 @@
     actions.innerHTML='<button class="shop-add-button" type="button">Добавить в корзину</button><a class="shop-go-cart" href="cart.html">Корзина</a>';
     direct.parentNode.insertBefore(actions,direct);
     direct.classList.add('shop-direct-order');
-    direct.textContent='← Продолжить покупки';
+    direct.textContent='Продолжить покупки';
     direct.setAttribute('href','catalog.html#popular');
     direct.removeAttribute('target');
     direct.addEventListener('click',event=>{
@@ -259,7 +259,7 @@
 
     if(!items.length){
       list.innerHTML='<div class="cart-empty"><strong>Корзина пока пуста</strong><p>Выберите герб, размер и добавьте его в корзину.</p><a class="button button-gold" href="catalog.html">Перейти в каталог</a></div>';
-      summary.innerHTML='<h2>Ваш заказ</h2><div class="summary-row"><span>Товаров</span><strong>0</strong></div><div class="summary-total"><span>Итого</span><strong>0 ₽</strong></div><a class="cart-continue-button" href="catalog.html">← Продолжить покупки</a>';
+      summary.innerHTML='<h2>Ваш заказ</h2><div class="summary-row"><span>Товаров</span><strong>0</strong></div><div class="summary-total"><span>Итого</span><strong>0 ₽</strong></div><a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>';
       if(checkout) checkout.hidden=true;
       return;
     }
@@ -278,10 +278,10 @@
 
     summary.innerHTML='<h2>Ваш заказ</h2>'+
       '<div class="summary-row"><span>Товаров</span><strong>'+cartCount()+' шт.</strong></div>'+
-      '<div class="summary-row"><span>Доставка</span><strong>Согласовывается</strong></div>'+
-      '<div class="summary-total"><span>Итого без доставки</span><strong>'+money(cartTotal())+'</strong></div>'+
+      '<div class="summary-row"><span>Доставка</span><strong>Уточняется</strong></div>'+
+      '<div class="summary-total"><span>Итого</span><strong>'+money(cartTotal())+'</strong><small>Без учёта доставки</small></div>'+
       '<button class="cart-checkout-button" type="button" data-open-checkout>Перейти к оформлению</button>'+
-      '<a class="cart-continue-button" href="catalog.html">← Продолжить покупки</a>'+
+      '<a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>'+
       '<p class="cart-summary-note">Оплата после согласования заказа.</p>';
 
     list.querySelectorAll('[data-cart-index]').forEach(row=>{
