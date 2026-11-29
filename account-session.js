@@ -16,6 +16,70 @@
   const consentError=find('[data-consent-error]');
   const consentRetry=find('[data-consent-retry]');
   let consentReady=false,consentRequired=false,consentGeneration=0;
+  const documents = {
+    'account-consent-1.2': {sha:'e4251dd8a891898e979475b6cf2c04183f97179095d3657b6263ca1a5f481510',url:'account-consent.html'},
+    'account-consent-1.3': {sha:'908309ae4a7624dc9f3cc40b650311e1a393453989ba61d46fcc4791e6f7bc58',url:'account-consent-1.3.html'}
+  };
+  const emailForm=find('[data-email-login]');
+  const emailInput=emailForm?.querySelector('[data-email-address]');
+  const emailCode=emailForm?.querySelector('[data-email-code]');
+  const emailCodeRow=emailForm?.querySelector('[data-email-code-row]');
+  const emailSubmit=emailForm?.querySelector('[data-email-submit]');
+  const emailResend=emailForm?.querySelector('[data-email-resend]');
+  const emailChange=emailForm?.querySelector('[data-email-change]');
+  const emailMessage=emailForm?.querySelector('[data-email-message]');
+  let emailGeneration=0,emailBusy=false,emailChallenge=null,emailAddress='',emailResendAt=0,emailTimer=null;
+  function emailStatus(message){if(emailMessage){emailMessage.textContent=message;emailMessage.hidden=!message;}}
+  function emailControls(){
+    if(!emailForm)return;
+    const remaining=Math.max(0,Math.ceil((emailResendAt-Date.now())/1000));
+    emailInput.readOnly=!!emailChallenge;
+    emailCodeRow.hidden=!emailChallenge;
+    emailCode.disabled=!emailChallenge||emailBusy;
+    emailCode.required=!!emailChallenge;
+    emailSubmit.disabled=emailBusy;
+    emailSubmit.textContent=emailChallenge?'Войти':'Получить код';
+    emailResend.hidden=!emailChallenge;
+    emailResend.disabled=emailBusy||remaining>0;
+    emailResend.textContent=remaining?'Отправить снова через '+remaining+' с':'Отправить код ещё раз';
+    emailChange.hidden=!emailChallenge;
+    emailChange.disabled=emailBusy;
+    clearTimeout(emailTimer);
+    if(remaining&&emailChallenge&&!emailForm.hidden)emailTimer=setTimeout(emailControls,250);
+  }
+  function resetEmail(){
+    emailGeneration++;emailBusy=false;emailChallenge=null;emailAddress='';emailResendAt=0;
+    if(!emailForm)return;
+    emailForm.reset();emailForm.hidden=true;emailStatus('');emailControls();
+  }
+  async function emailRequest(verify=false){
+    if(!emailForm||emailForm.hidden||emailBusy||!consentReady||consentVersion.value!=='account-consent-1.3')return;
+    if(!consentCheck.checked){consentCheck.setAttribute('aria-invalid','true');consentStatus('Подтвердите согласие, чтобы продолжить вход.');consentCheck.focus();return;}
+    if(!verify&&emailChallenge&&Date.now()<emailResendAt)return;
+    if(verify?!emailForm.reportValidity():!emailInput.reportValidity())return;
+    if(verify&&!emailChallenge)return;
+    const current=emailGeneration;
+    const address=verify||emailChallenge?emailAddress:emailInput.value.trim();
+    const body=verify?{email:address,challengeId:emailChallenge,code:emailCode.value.trim()}:{email:address,consentAccepted:true,consentVersion:consentVersion.value};
+    emailBusy=true;emailControls();emailStatus(verify?'Проверяем код…':'Отправляем код…');
+    try{
+      const r=await fetch('/api/auth/email/'+(verify?'verify':'start'),{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+      if(current!==emailGeneration||emailForm.hidden)return;
+      const p=await r.json();
+      if(verify&&r.ok&&p.authenticated===true){location.replace('/account.html');return;}
+      if(!verify&&r.status===202&&typeof p.challengeId==='string'){
+        emailAddress=address;emailChallenge=p.challengeId;emailResendAt=Date.now()+60000;emailCode.value='';
+        emailStatus('Код отправлен. Проверьте входящие и папку «Спам».');return;
+      }
+      emailStatus(r.status===429?'Слишком много запросов. Попробуйте чуть позже.':r.status===401?'Код неверный или истёк. Запросите новый код.':r.status===400?'Проверьте введённые данные.':'Не удалось выполнить вход. Попробуйте позже.');
+    }catch{if(current===emailGeneration)emailStatus('Не удалось связаться с сервером. Попробуйте ещё раз.');}
+    finally{if(current===emailGeneration){emailBusy=false;emailControls();if(emailChallenge)emailCode.focus();}}
+  }
+  if(emailForm){
+    emailForm.addEventListener('submit',event=>{event.preventDefault();emailRequest(!!emailChallenge);});
+    emailResend.addEventListener('click',()=>{emailCode.value='';emailRequest(false);});
+    emailChange.addEventListener('click',()=>{emailChallenge=null;emailAddress='';emailResendAt=0;emailCode.value='';emailStatus('');emailControls();emailInput.focus();});
+  }
   const logout = find('[data-server-logout]');
   const adminLink=find('[data-admin-link]'),adminReauth=find('[data-admin-reauth]');
   const adminIntentKey='derzhava:admin-login-intent';
@@ -150,6 +214,7 @@
   }
   function resetConsent(){
     consentGeneration++;
+    resetEmail();
     consentReady=false;consentRequired=false;
     loginButton.disabled=true;
     consentControls.hidden=true;
@@ -174,12 +239,18 @@
       }
       if(p.enforced!==true||typeof p.version!=='string'||!p.version||
          typeof p.sha256!=='string'||!/^[a-f0-9]{64}$/.test(p.sha256)||
-         p.version!==consentControls.dataset.documentVersion||
-         p.sha256!==consentControls.dataset.documentSha256)throw Error();
+         !Object.hasOwn(documents,p.version)||p.sha256!==documents[p.version].sha)throw Error();
+      consentControls.querySelectorAll('a[href^="account-consent"]').forEach(a=>a.href=documents[p.version].url);
       // Only an explicitly released, matching local document may be accepted.
       consentRequired=true;consentReady=true;consentVersion.value=p.version;
       consentCheck.disabled=false;consentVersion.disabled=false;
       consentControls.hidden=false;consentPreview.hidden=true;loginButton.disabled=false;
+      if(emailForm&&p.version==='account-consent-1.3'&&!adminIntent){
+        try{
+          const available=await fetch('/api/auth/email/status',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
+          if(current===consentGeneration&&!gate.hidden&&available.status===204){emailForm.hidden=false;emailControls();}
+        }catch{}
+      }
     }catch{
       if(current!==consentGeneration||gate.hidden)return;
       consentPreview.hidden=true;
@@ -309,7 +380,7 @@
     layout.classList.toggle('profile-completing', value);
     profileTitle.textContent = value ? 'Завершите регистрацию' : 'Мои данные';
     profileIntro.textContent = value
-      ? 'Укажите имя и телефон для связи по заказам. Пока сайт тестируется, используйте вымышленные данные.'
+      ? 'Укажите имя и телефон для связи по заказам. Эти данные понадобятся для оформления заказов.'
       : 'Личные данные, реквизиты и адреса доставки.';
     extras.forEach(el => el.hidden = value);
     saveButton.textContent = value ? 'Завершить регистрацию' : 'Сохранить изменения';
