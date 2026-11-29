@@ -3,7 +3,7 @@
 <head><script src="storefront-mode.js?v=20261128-live2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Личный кабинет | Держава</title>
-<meta name="description" content="Личный кабинет покупателя Держава: защищённый вход через Яндекс ID.">
+<meta name="description" content="Личный кабинет покупателя Держава: статус заказа и история покупок.">
 <meta name="theme-color" content="#07182a">
 
 
@@ -48,7 +48,40 @@
 .server-order-status[data-stage="2"]{background:#e7f1fb;color:#164b80}.server-order-status[data-stage="3"]{background:#f6ead1;color:#785616}.server-order-status[data-stage="4"],.server-order-status[data-stage="5"]{background:#e6f2e9;color:#23583b}.server-order-status[data-stage="-1"]{background:#f5e5e4;color:#923b34}
 .order-customer-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}.order-customer-actions a{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.order-progress-track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.order-progress-track li:nth-child(3)::after{display:none}.order-progress{padding:12px}.order-customer-actions{gap:6px}}
-</style></head>
+</style><style>
+[data-server-account] .account-auth-shell{grid-template-columns:minmax(0,1fr) minmax(340px,448px);gap:clamp(32px,6vw,104px);max-width:1080px;min-height:0;margin:0 auto;padding:clamp(36px,6vw,80px) 0 clamp(48px,7vw,96px);align-items:center}
+[data-server-account] .account-auth-copy h1{font-size:clamp(38px,4.4vw,62px);line-height:1.08;letter-spacing:-.035em;margin:14px 0 18px}
+[data-server-account] .account-auth-copy>p:not(.eyebrow){font-size:16px;line-height:1.65;max-width:410px;margin:0 0 20px}
+[data-server-account] .account-first-order{margin-top:30px;padding-top:23px;border-top:1px solid #ddd6c9;max-width:410px}
+[data-server-account] .account-first-order strong{font:650 15px/1.4 Manrope,Arial,sans-serif;color:#10273c}
+[data-server-account] .account-first-order p{margin:7px 0 12px;font-size:14px;line-height:1.6;color:#5b6975}
+[data-server-account] .account-first-order a{font-size:14px;font-weight:700;color:#122b43;text-decoration:none;display:inline-flex;gap:12px;align-items:center}
+[data-server-account] .account-first-order a:hover{text-decoration:underline}
+[data-server-account] .account-login-card{width:100%;max-width:448px;box-sizing:border-box;padding:32px;border-radius:22px;box-shadow:0 12px 44px rgba(12,29,46,.055);background:#fff}
+[data-server-account] .account-login-card .account-login-title{text-align:left;font-size:clamp(23px,2.4vw,28px);line-height:1.25;margin:0 0 10px;letter-spacing:-.035em!important}
+[data-server-account] .account-login-card .account-login-description{text-align:left;font-size:14px;line-height:1.6;color:#5c6d7b;margin:0 0 25px}
+[data-server-account] .account-email-login{display:grid;gap:16px}
+[data-server-account] .account-email-login .account-auth-field{gap:8px}
+[data-server-account] .account-email-login .account-auth-field span{font-size:13px;font-weight:650;color:#24394c}
+[data-server-account] .account-email-login .account-auth-field input{height:54px;width:100%;min-width:0;border-radius:12px;padding:0 15px;font:500 16px/1.4 Manrope,Arial,sans-serif;box-sizing:border-box}
+[data-server-account] .account-email-primary{width:100%;height:54px;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:#102a43;color:#fff;font:700 15px/1 Manrope,Arial,sans-serif;cursor:pointer;transition:background .18s}
+[data-server-account] .account-email-primary:hover{background:#244661}
+[data-server-account] .account-email-primary:disabled{opacity:.55;cursor:wait}
+[data-server-account] .account-email-primary:focus-visible{outline:2px solid #af8543;outline-offset:3px}
+[data-server-account] .account-email-note{margin:0;font-size:12px;line-height:1.5;color:#63717d;text-align:center}
+[data-server-account] .account-email-login .account-signout{justify-self:start;font-size:13px;margin:0}
+[data-server-account] .account-login-card .account-login-legal{background:transparent;border:0;border-top:1px solid #e5e1d9;border-radius:0;margin:22px 0 0;padding:20px 0 0}
+[data-server-account] .account-login-card .account-consent-row label{font-size:12px;line-height:1.6}
+[data-server-account] .account-login-card .account-legal-links{font-size:11px}
+@media(max-width:760px){
+[data-server-account] .account-auth-shell{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px 0 48px}
+[data-server-account] .account-auth-copy{display:contents}
+[data-server-account] .account-auth-copy>.eyebrow,[data-server-account] .account-auth-copy>h1,[data-server-account] .account-auth-copy>p,[data-server-account] .account-auth-benefits{display:none}
+[data-server-account] .account-login-card{grid-row:1;max-width:none;padding:24px 20px;border-radius:18px}
+[data-server-account] .account-first-order{grid-row:2;margin:0;max-width:none;padding:20px 4px 0}
+}
+</style>
+</head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
 <a class="brand" href="index.html"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></a>
@@ -67,25 +100,30 @@
     <section class="account-auth-shell" data-server-gate hidden>
       <div class="account-auth-copy">
         <p class="eyebrow">Личный кабинет</p>
-        <h1>Ваши заказы — в одном месте</h1>
-        <p>Войдите в личный кабинет, чтобы посмотреть свои заказы и их статус.</p>
+        <h1>Ваши заказы<br>под рукой</h1>
+        <p>Следите за изготовлением, доставкой и историей покупок в одном месте.</p>
         <div class="account-auth-benefits">
           <span>Статус заказа</span><span>История покупок</span><span>Данные доставки</span>
+        </div>
+        <div class="account-first-order">
+          <strong>Ещё нет заказов?</strong>
+          <p>Личный кабинет становится доступен после оформления первого заказа.</p>
+          <a href="catalog.html">Перейти в каталог <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="account-login-card">
         <div>
-          <h2 class="account-login-title">Войти в аккаунт</h2>
-          <p class="account-login-description">Выберите удобный способ входа</p>
+          <h2 class="account-login-title" data-login-title>Вход в личный кабинет</h2>
+          <p class="account-login-description" data-login-description>Укажите электронную почту, которую использовали при оформлении заказа.</p>
           <div class="account-login-providers">
             <form class="account-email-login" data-email-login hidden>
               <label class="account-auth-field"><span>Электронная почта</span><input type="email" autocomplete="email" maxlength="254" placeholder="example@mail.ru" data-email-address required></label>
               <label class="account-auth-field" data-email-code-row hidden><span>Код из письма</span><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр" data-email-code disabled></label>
-              <button class="button button-gold" type="submit" data-email-submit>Получить код</button>
+              <button class="account-email-primary" type="submit" data-email-submit>Получить код</button>
               <button class="account-signout" type="button" data-email-resend hidden>Отправить код ещё раз</button>
               <button class="account-signout" type="button" data-email-change hidden>Изменить почту</button>
               <p class="account-panel-lead" data-email-message role="status" hidden></p>
-              <p class="account-login-description">Или войдите через Яндекс ID</p>
+              <p class="account-email-note">Без пароля. Код для входа придёт на вашу почту.</p>
             </form>
             <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
               <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
@@ -197,6 +235,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261129-emailstage1" defer></script>
+<script src="account-session.js?v=20261129-orderaccount2" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
