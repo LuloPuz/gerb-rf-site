@@ -417,6 +417,7 @@
     });
     panels.forEach(panel => panel.hidden = panel.dataset.serverPanel !== key);
     if(key==='orders'&&profileLoaded&&!completing&&!ordersLoaded)loadOrders();
+    if(key==='calculations'&&profileLoaded&&!completing&&!calculationsLoaded)loadCalculations();
   }
   function showProfileLoading() {
     nav.hidden = true;
@@ -613,6 +614,7 @@
     }
   });
   function clearOrders(){
+    clearCalculations();
     orderGeneration++;ordersBusy=false;ordersLoaded=false;nextBefore=null;if(ordersRefresh)ordersRefresh.disabled=false;
     ordersList.replaceChildren();ordersMore.hidden=true;ordersRetry.hidden=true;
     ordersStatus.textContent='Загружаем заказы…';
@@ -691,6 +693,64 @@
       if(current===orderGeneration){ordersStatus.textContent='Не удалось загрузить заказы. Повторите попытку.';ordersRetry.hidden=false;}
     }finally{if(current===orderGeneration){ordersBusy=false;if(ordersRefresh)ordersRefresh.disabled=false;}}
   }
+  const calculationsList=find('[data-calculations-list]');
+  const calculationsStatus=find('[data-calculations-status]');
+  const calculationsMore=find('[data-calculations-more]');
+  const calculationsRetry=find('[data-calculations-retry]');
+  const calculationsRefresh=find('[data-calculations-refresh]');
+  let calculationsGeneration=0,calculationsBusy=false,calculationsLoaded=false,calculationsBefore=null,calculationsRetryMore=false;
+  function clearCalculations(){
+    calculationsGeneration++;calculationsBusy=false;calculationsLoaded=false;calculationsBefore=null;calculationsRetryMore=false;
+    if(!calculationsList)return;
+    calculationsList.replaceChildren();calculationsMore.hidden=true;calculationsRetry.hidden=true;
+    calculationsRefresh.disabled=false;calculationsStatus.textContent='Загружаем заявки…';
+  }
+  function validCalculation(q){
+    return q&&typeof q.number==='string'&&/^[1-9]\d*$/.test(q.number)&&
+      ['custom_size','offer'].includes(q.kind)&&typeof q.status==='string'&&typeof q.heraldry==='string'&&
+      (q.sku===null||typeof q.sku==='string')&&Number.isFinite(Date.parse(q.createdAt))&&
+      [q.width,q.height].every(v=>v===null||(Number.isFinite(v)&&v>0&&v<=10000))&&
+      (q.quotedPrice===null||(Number.isSafeInteger(q.quotedPrice)&&q.quotedPrice>0));
+  }
+  function renderCalculation(q){
+    const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
+    info.append(node('h3','','Расчётная заявка № '+q.number),node('p','server-order-meta',new Date(q.createdAt).toLocaleDateString('ru-RU')));
+    head.append(info,node('span','server-order-status',q.status));card.append(head);
+    const details=node('div','server-order-item'),body=node('div','');
+    body.append(node('strong','',q.heraldry),node('p','server-order-meta',[q.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения',q.sku?'Арт. '+q.sku:''].filter(Boolean).join(' · ')));
+    const dims=[q.width!==null?'Ширина: '+q.width+' см':'',q.height!==null?'Высота: '+q.height+' см':''].filter(Boolean).join(' · ');
+    if(dims)body.append(node('p','server-order-meta',dims));
+    details.append(body);card.append(details);
+    const total=node('div','server-order-total');total.append(node('span','','Стоимость'),node('strong','',q.quotedPrice===null?'Уточняется':rub(q.quotedPrice)));card.append(total);
+    return card;
+  }
+  async function loadCalculations(more=false){
+    if(!calculationsList||calculationsBusy||loggingOut||dashboard.hidden||completing||!profileLoaded||(more&&!calculationsBefore))return;
+    const current=++calculationsGeneration;calculationsBusy=true;calculationsRetryMore=more;
+    calculationsMore.hidden=true;calculationsRetry.hidden=true;calculationsRefresh.disabled=true;calculationsStatus.textContent='Загружаем заявки…';
+    try{
+      const response=await fetch('/api/account/calculations'+(more?'?before='+encodeURIComponent(calculationsBefore):''),{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+      if(current!==calculationsGeneration)return;
+      if(response.status===401){showGate('Сессия завершена. Войдите снова.');return;}
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(current!==calculationsGeneration)return;
+      if(data.authenticated!==true||!Array.isArray(data.calculations)||data.calculations.length>20||!data.calculations.every(validCalculation)||
+         !(data.nextBefore===null||(typeof data.nextBefore==='string'&&/^[1-9]\d*$/.test(data.nextBefore))))throw Error();
+      if(!more)calculationsList.replaceChildren();
+      data.calculations.forEach(q=>calculationsList.append(renderCalculation(q)));
+      calculationsBefore=data.nextBefore;calculationsLoaded=true;
+      calculationsMore.hidden=!calculationsBefore;
+      calculationsStatus.textContent=calculationsList.children.length?'':'У вас пока нет расчётных заявок.';
+    }catch{
+      if(current===calculationsGeneration){calculationsStatus.textContent='Не удалось загрузить заявки. Повторите попытку.';calculationsRetry.hidden=false;}
+    }finally{
+      if(current===calculationsGeneration){calculationsBusy=false;calculationsRefresh.disabled=false;}
+    }
+  }
+  calculationsRefresh?.addEventListener('click',()=>loadCalculations());
+  calculationsMore?.addEventListener('click',()=>loadCalculations(true));
+  calculationsRetry?.addEventListener('click',()=>loadCalculations(calculationsRetryMore));
   ordersRefresh?.addEventListener('click',()=>loadOrders());
   ordersMore.addEventListener('click',()=>loadOrders(true));
   ordersRetry.addEventListener('click',()=>loadOrders(ordersLoaded&&!!nextBefore));
