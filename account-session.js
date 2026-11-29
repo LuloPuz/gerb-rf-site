@@ -8,9 +8,10 @@
   const guest = find('[data-guest-receipt]');
   const guestCard = find('[data-guest-receipt-card]');
   function clearGuest(){
-    guest.hidden=true;guestCard.replaceChildren();
+    if(guest&&guestCard){guest.hidden=true;guestCard.replaceChildren();}
   }
   async function loadGuest(current){
+    if(!guest||!guestCard)return;
     try{
       const response=await fetch('/api/account/receipt',{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
       if(current!==generation||gate.hidden||!dashboard.hidden||adminIntent)return;
@@ -38,8 +39,7 @@
       guestCard.replaceChildren(card);guest.hidden=false;
     }catch{
       if(current===generation&&!gate.hidden&&dashboard.hidden&&!adminIntent){
-        guestCard.replaceChildren(node('p','account-panel-lead','Не удалось проверить последнюю заявку. Можно войти по почте или обновить страницу.'));
-        guest.hidden=false;
+        status('Не удалось проверить последнюю заявку. Можно войти по почте или обновить страницу.');
       }
     }
   }
