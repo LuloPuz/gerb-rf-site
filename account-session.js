@@ -83,11 +83,10 @@
   const logout = find('[data-server-logout]');
   const adminLink=find('[data-admin-link]'),adminReauth=find('[data-admin-reauth]');
   const adminIntentKey='derzhava:admin-login-intent';
-  const adminRequested=new URLSearchParams(location.search).get('admin')==='1';
-  let adminIntent=adminRequested;
+  let adminIntent=false;
   try{
     const expires=Number(sessionStorage.getItem(adminIntentKey));
-    if(new URLSearchParams(location.search).get('auth')==='yandex_success'&&expires>Date.now())adminIntent=true;
+    // URL and local storage do not establish administrator eligibility.
     sessionStorage.removeItem(adminIntentKey);
   }catch{}
   function hideAdmin(){adminLink.hidden=true;adminReauth.hidden=true;}
@@ -104,12 +103,13 @@
       if(current!==generation||dashboard.hidden||loggingOut)return;
       if(p.authorized!==true||typeof p.sessionMarker!=='string'||!/^[a-f0-9]{64}$/.test(p.sessionMarker))return;
       adminLink.hidden=false;
-      if(adminIntent){adminIntent=false;location.replace('/admin.html');}
+      adminIntent=false;
     }catch{
       if(current===generation&&!dashboard.hidden&&adminIntent)status('Не удалось проверить доступ к управлению. Обновите страницу.');
     }
   }
-  adminReauth.addEventListener('click',()=>{adminIntent=true;logout.click();});
+  adminReauth.addEventListener('click',()=>{adminIntent=false;logout.click();});
+  find('[data-admin-cancel]').addEventListener('click',()=>{adminIntent=false;logout.click();});
   const withdrawalPanel=find('[data-withdrawal-panel]');
   const withdrawalOpen=find('[data-withdrawal-open]');
   const withdrawalStatus=find('[data-withdrawal-status]');
@@ -267,9 +267,10 @@
     hideAccount();
     gate.hidden = false;
     login.hidden = !canonical || !adminIntent;
+    find('[data-admin-cancel]').hidden=!adminIntent;
     const title=find('[data-login-title]'),description=find('[data-login-description]');
     if(title)title.textContent=adminIntent?'Вход для администратора':'Вход в личный кабинет';
-    if(description)description.textContent=adminIntent?'Используйте Яндекс ID, чтобы войти в панель управления.':'Укажите электронную почту, которую использовали при оформлении заказа.';
+    if(description)description.textContent=adminIntent?'Почта подтверждена. Для доступа к управлению подтвердите свой Яндекс ID.':'Укажите электронную почту, которую использовали при оформлении заказа.';
     const firstOrder=find('.account-first-order');if(firstOrder)firstOrder.hidden=adminIntent;
     find('[data-canonical-login]').hidden = canonical;
     retry.hidden = true;
@@ -301,6 +302,7 @@
       });
       if (current !== generation) return;
       if (response.status === 401) {
+        adminIntent=false;
         showGate(initial && outcome === 'yandex_error'
           ? 'Не удалось войти через Яндекс. Попробуйте ещё раз.'
           : initial && outcome === 'yandex_success'
@@ -313,6 +315,8 @@
       if (current !== generation) return;
       if (data.authenticated !== true || !Number.isFinite(Date.parse(data.expiresAt)) ||
           Date.parse(data.expiresAt) <= Date.now()) throw Error('Invalid session response');
+      adminIntent=data.adminStepRequired===true;
+      if(adminIntent){showGate(initial&&outcome==='yandex_error'?'Не удалось подтвердить Яндекс ID. Попробуйте ещё раз.':'');return;}
       const displayName = typeof data.displayName === 'string' ? data.displayName.trim() : '';
       greeting.textContent = displayName ? 'Здравствуйте, ' + displayName : 'Добро пожаловать';
 
@@ -356,7 +360,8 @@
         redirect: 'error', signal: AbortSignal.timeout(12000)
       });
       if (response.status !== 204) throw Error('Logout unavailable');
-      showGate(adminIntent?'Войдите через Яндекс ID для управления магазином.':'Вы вышли из личного кабинета.');
+      adminIntent=false;
+      showGate('Вы вышли из личного кабинета.');
     } catch {
       unavailable('Не удалось подтвердить выход. Повторите проверку и при необходимости выйдите ещё раз.');
     } finally { loggingOut = false; logout.disabled = false; }
