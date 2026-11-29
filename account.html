@@ -68,7 +68,7 @@
       <div class="account-auth-copy">
         <p class="eyebrow">Личный кабинет</p>
         <h1>Ваши заказы — в одном месте</h1>
-        <p>Войдите через Яндекс ID. Пароль от Яндекса остаётся у сервиса авторизации.</p>
+        <p>Войдите в личный кабинет, чтобы посмотреть свои заказы и их статус.</p>
         <div class="account-auth-benefits">
           <span>Статус заказа</span><span>История покупок</span><span>Данные доставки</span>
         </div>
@@ -76,15 +76,24 @@
       <div class="account-login-card">
         <div>
           <h2 class="account-login-title">Войти в аккаунт</h2>
-          <p class="account-login-description">Вход через Яндекс ID</p>
+          <p class="account-login-description">Выберите удобный способ входа</p>
           <div class="account-login-providers">
+            <form class="account-email-login" data-email-login hidden>
+              <label class="account-auth-field"><span>Электронная почта</span><input type="email" autocomplete="email" maxlength="254" placeholder="example@mail.ru" data-email-address required></label>
+              <label class="account-auth-field" data-email-code-row hidden><span>Код из письма</span><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр" data-email-code disabled></label>
+              <button class="button button-gold" type="submit" data-email-submit>Получить код</button>
+              <button class="account-signout" type="button" data-email-resend hidden>Отправить код ещё раз</button>
+              <button class="account-signout" type="button" data-email-change hidden>Изменить почту</button>
+              <p class="account-panel-lead" data-email-message role="status" hidden></p>
+              <p class="account-login-description">Или войдите через Яндекс ID</p>
+            </form>
             <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
               <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
             </form>
             <a class="button button-gold" data-canonical-login href="https://gerbrf.ru/account.html" hidden>Перейти на gerbrf.ru</a>
           </div>
           <div class="account-login-legal" aria-label="Юридическая информация">
-            <div data-consent-preview><p>Сейчас доступен только тестовый вход.</p><p class="account-legal-links"><a href="privacy.html">Политика обработки данных</a><a href="account-consent.html">Текст согласия</a></p></div>
+            <div data-consent-preview><p>Проверяем условия авторизации.</p><p class="account-legal-links"><a href="privacy.html">Политика обработки данных</a><a href="account-consent.html">Текст согласия</a></p></div>
             <div data-consent-controls hidden data-document-version="account-consent-1.2" data-document-sha256="e4251dd8a891898e979475b6cf2c04183f97179095d3657b6263ca1a5f481510">
               <div class="account-consent-row">
                 <input type="checkbox" id="account-consent-check" name="acceptConsent" value="yes" form="server-yandex-login" autocomplete="off" disabled>
@@ -188,6 +197,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261129-ordersux1" defer></script>
+<script src="account-session.js?v=20261129-emailstage1" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
