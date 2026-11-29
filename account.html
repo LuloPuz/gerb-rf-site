@@ -102,6 +102,17 @@
     <p class="shop-preview-notice" data-intake-notice role="status">Проверяем доступность оформления заказа…</p>
     <p class="account-panel-lead" data-session-message role="status">Проверяем авторизацию…</p>
     <noscript><p>Для проверки защищённой сессии необходимо включить JavaScript.</p></noscript>
+    <section class="account-dashboard" data-guest-receipt hidden aria-label="Последняя заявка">
+      <div class="account-dashboard-head">
+        <div>
+          <p class="eyebrow">Личный кабинет</p>
+          <h1>Ваша заявка</h1>
+          <p class="account-dashboard-login-state">Заявка принята. Менеджер свяжется с вами.</p>
+        </div>
+      </div>
+      <div data-guest-receipt-card></div>
+      <p class="account-panel-lead">Войдите по электронной почте, чтобы сохранить доступ к заявкам и просматривать историю с любого устройства.</p>
+    </section>
     <section class="account-auth-shell" data-server-gate hidden>
       <div class="account-auth-copy">
         <p class="eyebrow">Личный кабинет</p>
@@ -240,6 +251,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261129-verifiedmail1" defer></script>
+<script src="account-session.js?v=20261130-guest1" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
