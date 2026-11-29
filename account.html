@@ -73,7 +73,12 @@
 [data-server-account] .account-login-card .account-login-legal{background:transparent;border:0;border-top:1px solid #e5e1d9;border-radius:0;margin:22px 0 0;padding:20px 0 0}
 [data-server-account] .account-login-card .account-consent-row label{font-size:12px;line-height:1.6}
 [data-server-account] .account-login-card .account-legal-links{font-size:11px}
+[data-server-account] .account-staff-access{grid-column:1/-1;justify-self:center;margin-top:-12px}
+[data-server-account] .account-staff-access a{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;font:600 12px/1.5 Manrope,Arial,sans-serif;color:#647181;text-decoration:none;border-radius:8px}
+[data-server-account] .account-staff-access a:hover{color:#102a43;background:#eeeae2}
+[data-server-account] .account-staff-access a:focus-visible{outline:2px solid #102a43;outline-offset:2px}
 @media(max-width:760px){
+[data-server-account] .account-staff-access{grid-row:3;margin-top:0}
 [data-server-account] .account-auth-shell{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px 0 48px}
 [data-server-account] .account-auth-copy{display:contents}
 [data-server-account] .account-auth-copy>.eyebrow,[data-server-account] .account-auth-copy>h1,[data-server-account] .account-auth-copy>p,[data-server-account] .account-auth-benefits{display:none}
@@ -145,6 +150,7 @@
           </div>
         </div>
       </div>
+      <div class="account-staff-access"><a href="admin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg><span>Управление магазином</span><span aria-hidden="true">→</span></a></div>
     </section>
     <section class="account-dashboard" data-server-dashboard hidden>
       <div class="account-dashboard-head">
