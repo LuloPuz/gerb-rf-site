@@ -764,6 +764,8 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !loggingOut && !profileBusy) {
+      // Switching to webmail must not discard an active one-time code challenge.
+      if(!gate.hidden&&emailForm&&!emailForm.hidden&&(emailChallenge||emailBusy))return;
       if (dirty) { profileStatus('Есть несохранённые изменения. Сохранение снова проверит серверную сессию.'); return; }
       refresh();
     }
