@@ -133,6 +133,7 @@
             <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
               <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
             </form>
+            <button class="account-signout" type="button" data-admin-cancel hidden>Выйти и войти заново</button>
             <a class="button button-gold" data-canonical-login href="https://gerbrf.ru/account.html" hidden>Перейти на gerbrf.ru</a>
           </div>
           <div class="account-login-legal" aria-label="Юридическая информация">
@@ -158,14 +159,13 @@
           <h1 data-server-greeting></h1>
           <p class="account-dashboard-login-state">Вход выполнен через защищённую серверную сессию</p>
         </div>
-        <div class="account-admin-actions"><button class="account-signout" type="button" data-server-logout>Выйти</button><button class="account-signout" type="button" data-admin-reauth hidden>Войти заново для админки</button></div>
+        <div class="account-admin-actions"><a class="account-admin-link" data-admin-link href="/admin.html" hidden><span>Управление магазином</span><span aria-hidden="true">→</span></a><button class="account-signout" type="button" data-server-logout>Выйти</button><button class="account-signout" type="button" data-admin-reauth hidden>Войти заново для админки</button></div>
       </div>
       <div class="account-layout account-layout-v2" data-server-layout>
         <nav class="account-nav" data-server-nav aria-label="Разделы личного кабинета" hidden>
           <button class="active" type="button" data-server-tab="orders" aria-pressed="true">Мои заказы</button>
           <button type="button" data-server-tab="overview" aria-pressed="false">Обзор</button>
           <button type="button" data-server-tab="profile" aria-pressed="false">Мои данные</button>
-          <a class="account-admin-link" data-admin-link href="/admin.html" hidden><span>Управление магазином</span><span aria-hidden="true">→</span></a>
         </nav>
         <div>
           <section class="account-panel" data-server-panel="orders">
@@ -240,6 +240,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261129-orderaccount3" defer></script>
+<script src="account-session.js?v=20261129-adminstep1" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
