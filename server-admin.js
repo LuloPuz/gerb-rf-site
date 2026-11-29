@@ -4,6 +4,9 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const gate=$('[data-gate]'),dashboard=$('[data-dashboard]'),message=$('[data-message]');
 let generation=0,tab='overview',busy=false,orders=[],variants=[],orderCursor=null,catalogCursor=null,reference='';
 let marker=null,mutationBusy=false,catalogTotal=0,filterTimer=null;
+let calculations=[],calculationCursor=null;
+const calculationTransitions={'Новая заявка':['На расчёте','Отменено'],'На расчёте':['Предложение отправлено','Отменено'],'Предложение отправлено':['Согласовано','Отменено']};
+const calculationStatuses=new Set(['Новая заявка','На расчёте','Предложение отправлено','Согласовано','Отменено']);
 const catalogDrafts=new Map(),expandedProducts=new Set();
 const createDialog=$('[data-create-dialog]'),createForm=$('[data-create-form]'),createStatus=$('[data-create-status]');
 let createExisting=false;
@@ -48,6 +51,7 @@ async function editPurchaseCost(item,cost,button){
 const date=v=>{const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'—';};
 function clear(){
  generation++;busy=false;marker=null;reference='';clearPhotos();clearDetails();clearPreview();clearReview();if(createDialog.open)createDialog.close();createForm.reset();createStatus.textContent='';catalogDrafts.clear();expandedProducts.clear();orders=[];variants=[];orderCursor=null;catalogCursor=null;
+ resetCalculations(true);
  dashboard.hidden=true;gate.hidden=false;$('[data-logout]').hidden=true;
  for(const s of ['[data-stats]','[data-intake]','[data-orders]','[data-catalog]','[data-release]','[data-code]'])$(s).replaceChildren();
  for(const s of ['[data-enroll]','[data-code]','[data-copy]','[data-login]','[data-retry]','[data-orders-more]','[data-catalog-more]'])$(s).hidden=true;
@@ -83,8 +87,9 @@ async function select(key){
  tab=key;const current=++generation;busy=false;
  all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===key)));
  all('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==key);
- $('[data-title]').textContent={overview:'Обзор',orders:'Заказы',catalog:'Товары',publication:'Публикация'}[key];
+ $('[data-title]').textContent={overview:'Обзор',orders:'Заказы',calculations:'Расчётные заявки',catalog:'Товары',publication:'Публикация'}[key];
  // Drop private data from inactive panels.
+ resetCalculations(key!=='calculations');
  orders=[];variants=[];orderCursor=null;catalogCursor=null;
  $('[data-orders]').replaceChildren();$('[data-catalog]').replaceChildren();$('[data-release]').replaceChildren();
  $('[data-orders-more]').hidden=true;$('[data-catalog-more]').hidden=true;
@@ -99,6 +104,7 @@ async function select(key){
    message.textContent='';
   }catch(err){failure(err,current);}
  }else if(key==='publication')await loadRelease(current);
+ else if(key==='calculations')await loadCalculations(false);
  else await load(false);
 }
 
@@ -933,6 +939,113 @@ function renderCatalog(){
  }
  if(!list.length)target.append(node('p','Нет подходящих вариантов.','sa-empty'));
 }
+function resetCalculations(resetFilters){
+ calculations=[];calculationCursor=null;
+ $('[data-calculations]').replaceChildren();
+ $('[data-calculations-more]').hidden=true;$('[data-calculations-more]').disabled=false;
+ if(resetFilters){$('[data-calculation-search]').value='';$('[data-calculation-filter]').value='';}
+}
+const validCalculationNumber=v=>typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)<=9223372036854775807n;
+function validAdminCalculation(q){
+ return q&&validCalculationNumber(q.number)&&calculationStatuses.has(q.status)&&
+ ['offer','custom_size'].includes(q.kind)&&typeof q.linked==='boolean'&&typeof q.heraldry==='string'&&
+ (q.sku===null||typeof q.sku==='string')&&typeof q.comment==='string'&&
+ [q.widthCm,q.heightCm].every(v=>v===null||(Number.isFinite(v)&&v>0&&v<=10000))&&
+ (q.quotedPrice===null||validCost(q.quotedPrice))&&Number.isFinite(Date.parse(q.createdAt))&&Number.isFinite(Date.parse(q.updatedAt))&&
+ q.customer&&['name','phone','email'].every(k=>typeof q.customer[k]==='string')&&
+ Array.isArray(q.history)&&q.history.every(h=>h&&calculationStatuses.has(h.status)&&Number.isFinite(Date.parse(h.at)));
+}
+async function loadCalculations(more){
+ if(busy||dashboard.hidden||tab!=='calculations'||!marker||(more&&!calculationCursor))return;
+ const current=generation,session=marker,button=$('[data-calculations-more]'),cursor=calculationCursor;
+ busy=true;button.disabled=true;message.textContent='Загружаем…';
+ try{
+  const data=await get('/api/admin/calculations'+(more?'?before='+encodeURIComponent(cursor):''));
+  if(current!==generation||session!==marker)return;
+  if(!Array.isArray(data?.calculations)||data.calculations.length>20||!data.calculations.every(validAdminCalculation)||
+    !(data.nextBefore===null||validCalculationNumber(data.nextBefore)))throw Error();
+  const byNumber=new Map((more?calculations:[]).map(q=>[q.number,q]));
+  for(const q of data.calculations)byNumber.set(q.number,q);
+  calculations=[...byNumber.values()];calculationCursor=data.nextBefore;
+  renderCalculations();button.hidden=!calculationCursor;message.textContent='';
+ }catch(err){failure(err,current);}
+ finally{if(current===generation){busy=false;button.disabled=false;}}
+}
+async function saveCalculation(q,next,price,button,controls){
+ if(mutationBusy||busy||!marker||dashboard.hidden||tab!=='calculations'||!calculationTransitions[q.status])return;
+ if(next!==q.status&&!calculationTransitions[q.status].includes(next))return;
+ if(price!==null&&!validCost(price))return;
+ if(['Предложение отправлено','Согласовано'].includes(next)&&price===null)return;
+ if(['Согласовано','Отменено'].includes(next)&&price!==q.quotedPrice)return;
+ if(next===q.status&&price===q.quotedPrice)return;
+ const current=generation,session=marker;
+ if(!window.confirm('Сохранить заявку № '+q.number+'? Статус: '+next+'. Стоимость: '+(price===null?'уточняется':money(price))+'. Изменения будут видны покупателю. Письмо автоматически не отправляется.'))return;
+ mutationBusy=true;button.disabled=true;controls.forEach(el=>el.disabled=true);
+ try{
+  const r=await fetch('/api/admin/calculations/update',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+   headers:{'Content-Type':'application/json','X-Session-Marker':session},body:JSON.stringify({number:q.number,expected:q.status,expectedPrice:q.quotedPrice,next,price}),signal:AbortSignal.timeout(12000)});
+  if(current!==generation||session!==marker)return;
+  if(r.status===401||r.status===403){deny('Доступ закрыт. Войдите заново.',true);return;}
+  if(r.status===409){await boot();if(tab==='calculations'&&!dashboard.hidden)message.textContent='Заявка или сессия изменились. Проверьте актуальные данные.';return;}
+  if(!r.ok)throw Error();
+  const result=await r.json();if(current!==generation||session!==marker)return;
+  if(result?.number!==q.number||result.status!==next||result.quotedPrice!==price||!Number.isFinite(Date.parse(result.updatedAt)))throw Error();
+  await select('calculations');
+  if(generation===current+1&&session===marker&&tab==='calculations'&&!message.textContent)message.textContent='Заявка сохранена. Стоимость и статус доступны покупателю.';
+ }catch{if(current===generation&&session===marker)message.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.';}
+ finally{mutationBusy=false;if(current===generation){controls.forEach(el=>el.disabled=false);button.disabled=false;}}
+}
+function calculationEditor(q){
+ const form=node('form',undefined,'sa-calculation-editor');form.autocomplete='off';
+ const priceLabel=node('label','Стоимость, ₽'),price=node('input');price.type='number';price.min='1';price.max='100000000';price.step='1';price.inputMode='numeric';price.placeholder='Уточняется';price.value=q.quotedPrice===null?'':String(q.quotedPrice);priceLabel.append(price);
+ const statusLabel=node('label','Статус'),selectControl=node('select');
+ for(const v of [q.status,...calculationTransitions[q.status]]){const option=node('option',v);option.value=v;selectControl.append(option);}
+ statusLabel.append(selectControl);
+ const button=node('button','Сохранить изменения','sa-status-save');button.type='submit';button.disabled=true;
+ const feedback=node('p','','sa-note sa-calculation-feedback');feedback.setAttribute('role','status');
+ const rawPrice=()=>price.value.trim()===''?null:Number(price.value);
+ function refresh(){
+  const next=selectControl.value,closing=['Согласовано','Отменено'].includes(next);
+  price.disabled=closing;if(closing)price.value=q.quotedPrice===null?'':String(q.quotedPrice);
+  const amount=rawPrice();
+  let hint='';
+  if(price.validity.badInput||(amount!==null&&!validCost(amount)))hint='Введите целую сумму от 1 до 100 000 000 ₽.';
+  else if(['Предложение отправлено','Согласовано'].includes(next)&&amount===null)hint='Сначала укажите стоимость предложения.';
+  else if(next==='Предложение отправлено'&&next!==q.status)hint='Этот статус не отправляет письмо автоматически.';
+  feedback.textContent=hint;button.disabled=price.validity.badInput||(amount!==null&&!validCost(amount))||(['Предложение отправлено','Согласовано'].includes(next)&&amount===null)||(next===q.status&&amount===q.quotedPrice);
+ }
+ price.addEventListener('input',refresh);selectControl.addEventListener('change',refresh);
+ form.addEventListener('submit',e=>{e.preventDefault();if(!button.disabled&&!price.validity.badInput)saveCalculation(q,selectControl.value,rawPrice(),button,[price,selectControl]);});
+ form.append(priceLabel,statusLabel,button,feedback);refresh();return form;
+}
+function renderCalculations(){
+ const query=$('[data-calculation-search]').value.trim().toLowerCase(),status=$('[data-calculation-filter]').value;
+ const target=$('[data-calculations]');target.replaceChildren();
+ const rows=calculations.filter(q=>(!status||q.status===status)&&(!query||[q.number,q.heraldry,q.sku,q.customer.name,q.customer.phone,q.customer.email].join(' ').toLowerCase().includes(query)));
+ if(!rows.length){target.append(node('p',calculations.length?'Среди загруженных заявок ничего не найдено.':'Расчётных заявок пока нет.','sa-empty'));return;}
+ for(const q of rows){
+  const card=node('article',undefined,'sa-order sa-calculation'),head=node('div',undefined,'sa-order-head'),title=node('div');
+  title.append(node('h2','Расчётная заявка № '+q.number),node('p',date(q.createdAt),'sa-note'));
+  const pill=node('span',q.status,'sa-pill sa-calculation-pill');pill.dataset.status=q.status;
+  head.append(title,pill,node('strong',q.quotedPrice===null?'Уточняется':money(q.quotedPrice),'sa-calculation-total'));card.append(head);
+  const item=node('div',undefined,'sa-calculation-product');item.append(node('strong',q.heraldry),node('p',[q.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения',q.sku?'Арт. '+q.sku:''].filter(Boolean).join(' · '),'sa-note'));
+  const dims=[q.widthCm===null?'':'Ширина: '+q.widthCm+' см',q.heightCm===null?'':'Высота: '+q.heightCm+' см'].filter(Boolean);
+  item.append(node('p',dims.length?dims.join(' · '):'Размер уточняется','sa-calculation-dimensions'));card.append(item);
+  const contact=node('div',undefined,'sa-order-contact');contact.append(node('strong',q.customer.name));
+  for(const [value,scheme] of [[q.customer.phone,'tel:'],[q.customer.email,'mailto:']]){
+   const a=node('a',value);a.href=scheme+value;contact.append(a);
+  }
+  card.append(contact);
+  if(q.comment){const note=node('p',undefined,'sa-calculation-comment');note.append(node('strong','Комментарий: '),document.createTextNode(q.comment));card.append(note);}
+  const details=node('details');details.append(node('summary','История и сведения о заявке'),node('p',q.linked?'Привязана к личному кабинету':'Пока не привязана к личному кабинету','sa-note'),node('p','Обновлено: '+date(q.updatedAt),'sa-note'));
+  for(const h of q.history)details.append(node('p',date(h.at)+' · '+h.status,'sa-note'));
+  card.append(details);
+  if(calculationTransitions[q.status])card.append(calculationEditor(q));
+  else card.append(node('p','Заявка закрыта. Редактирование недоступно.','sa-note'));
+  target.append(card);
+ }
+}
+
 async function load(more){
  if(busy||dashboard.hidden||tab==='overview')return;
  const current=generation,key=tab,isOrders=key==='orders';busy=true;
@@ -966,6 +1079,8 @@ async function load(more){
 }
 all('[data-tab]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.tab)));
 $('[data-refresh]').addEventListener('click',boot);$('[data-retry]').addEventListener('click',boot);
+$('[data-calculations-more]').addEventListener('click',()=>loadCalculations(true));
+$('[data-calculation-search]').addEventListener('input',renderCalculations);$('[data-calculation-filter]').addEventListener('change',renderCalculations);
 $('[data-orders-more]').addEventListener('click',()=>load(true));$('[data-catalog-more]').addEventListener('click',()=>load(true));
 $('[data-order-search]').addEventListener('input',renderOrders);$('[data-order-filter]').addEventListener('change',renderOrders);$('[data-catalog-search]').addEventListener('input',()=>{
  clearTimeout(filterTimer);if(tab!=='catalog')return;
