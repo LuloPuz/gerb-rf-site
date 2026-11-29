@@ -266,7 +266,11 @@
   function showGate(text) {
     hideAccount();
     gate.hidden = false;
-    login.hidden = !canonical;
+    login.hidden = !canonical || !adminIntent;
+    const title=find('[data-login-title]'),description=find('[data-login-description]');
+    if(title)title.textContent=adminIntent?'Вход для администратора':'Вход в личный кабинет';
+    if(description)description.textContent=adminIntent?'Используйте Яндекс ID, чтобы войти в панель управления.':'Укажите электронную почту, которую использовали при оформлении заказа.';
+    const firstOrder=find('.account-first-order');if(firstOrder)firstOrder.hidden=adminIntent;
     find('[data-canonical-login]').hidden = canonical;
     retry.hidden = true;
     status(text);
