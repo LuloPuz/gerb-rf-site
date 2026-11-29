@@ -485,6 +485,10 @@
       profile.elements.inn.value = p.inn;
       profile.elements.contactPhone.value = p.contactPhone || '';
       profile.elements.contactEmail.value = p.contactEmail || '';
+      const verifiedEmail=find('[data-verified-email]');
+      const emailHint=find('[data-verified-email-hint]');
+      if(verifiedEmail){verifiedEmail.value=p.email||'';verifiedEmail.placeholder='Почта не подтверждена';}
+      if(emailHint)emailHint.textContent=p.email?'Подтверждённая почта для входа в личный кабинет.':'Войдите по коду из письма, чтобы подтвердить почту для входа.';
       addresses.replaceChildren();
       p.addresses.forEach(a => appendAddress(a));
       syncAddresses();
