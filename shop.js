@@ -322,7 +322,7 @@
       const p=await response.json();
       if(current!==fillGeneration)return;
       if(typeof p.name!=='string'||!Array.isArray(p.addresses)||typeof p.registrationComplete!=='boolean')throw Error();
-      const values={name:p.name,phone:p.contactPhone,email:p.contactEmail,organization:p.organization,inn:p.inn,address:p.addresses[0]};
+      const values={name:p.name,phone:p.contactPhone,email:p.email||p.contactEmail,organization:p.organization,inn:p.inn,address:p.addresses[0]};
       Object.entries(values).forEach(([k,v])=>{if(typeof v==='string'&&!form.elements[k].value)form.elements[k].value=v;});
       const org=form.querySelector('[data-checkout-org]');if(org&&(form.elements.organization.value||form.elements.inn.value))org.open=true;
       const saved=document.querySelector('[data-saved-addresses]');
@@ -373,7 +373,7 @@
         else lines.set(key,{sku,size,quantity,expectedPrice});
       }
       const payload={name:get('name'),phone:normalizePhone(get('phone')),email:get('email')||null,organization:get('organization'),inn:get('inn'),address:get('delivery')==='Доставка транспортной компанией'?get('address'):'',delivery:get('delivery'),comment:get('comment').replace(/\r?\n/g,' '),items:[...lines.values()].sort((a,b)=>(a.sku+'|'+a.size).localeCompare(b.sku+'|'+b.size))};
-      if(!payload.name||!/^\+[1-9][0-9]{6,14}$/.test(payload.phone)||!/^(?:[0-9]{10}|[0-9]{12})?$/.test(payload.inn)){status('Проверьте имя, телефон и ИНН.');return;}
+      if(!payload.name||!payload.email||!/^\+[1-9][0-9]{6,14}$/.test(payload.phone)||!/^(?:[0-9]{10}|[0-9]{12})?$/.test(payload.inn)){status('Проверьте имя, телефон, электронную почту и ИНН.');return;}
       const snapshot=JSON.stringify(items);
       busy=true;++fillGeneration;
       const controls=[...form.querySelectorAll('input,select,textarea,button')];
@@ -408,9 +408,10 @@
         const success=document.querySelector('[data-order-success]');success.hidden=false;
         const note=result.linked?'Менеджер согласует наличие, сроки и доставку до оплаты. Статус доступен в личном кабинете.':'Менеджер свяжется с вами для согласования наличия, сроков и доставки до оплаты.';
         const warning=cleared?'':'<p>Корзина не очищена. Не отправляйте этот заказ повторно.</p>';
-        const link=result.linked?'<a class="button button-gold" href="account.html">Перейти в личный кабинет</a>':'';
+        const link='<a class="button button-gold" href="account.html">Перейти в личный кабинет</a>';
         if(cleared)document.querySelector('[data-cart-page]').classList.add('order-completed');
         success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заявка ДРЖ-'+esc(result.number)+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="catalog.html">Продолжить покупки</a></div>';
+        if(cleared){location.assign('/account.html');return;}
         requestAnimationFrame(()=>scrollCartSection(success));
       }catch(error){status(error?.message?.startsWith('Результат предыдущей')?error.message:'Не удалось подтвердить отправку. Корзина сохранена; повторите с теми же данными.');}
       finally{busy=false;controls.forEach(el=>el.disabled=false);submit.textContent='Отправить заявку';}
