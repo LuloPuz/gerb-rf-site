@@ -5,6 +5,44 @@
   const find = selector => root.querySelector(selector);
   const gate = find('[data-server-gate]');
   const dashboard = find('[data-server-dashboard]');
+  const guest = find('[data-guest-receipt]');
+  const guestCard = find('[data-guest-receipt-card]');
+  function clearGuest(){
+    guest.hidden=true;guestCard.replaceChildren();
+  }
+  async function loadGuest(current){
+    try{
+      const response=await fetch('/api/account/receipt',{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
+      if(current!==generation||gate.hidden||!dashboard.hidden||adminIntent)return;
+      if(response.status===401)return;
+      if(!response.ok)throw Error();
+      const {receipt:o}=await response.json();
+      if(current!==generation||gate.hidden||!dashboard.hidden||adminIntent)return;
+      if(!o||typeof o.number!=='string'||!(/^[1-9]\d*$/.test(o.number))||typeof o.status!=='string'||!Number.isFinite(Date.parse(o.createdAt)))throw Error();
+      let card;
+      if(o.kind==='order'){
+        const order={...o,items:Array.isArray(o.items)?o.items.map(i=>({...i,finish:''})):null};
+        if(!validOrder(order))throw Error();
+        card=renderOrder(order);
+      }else if(['custom_size','offer'].includes(o.kind)&&typeof o.heraldry==='string'){
+        card=node('article','server-order-card');
+        const head=node('div','server-order-head'),info=node('div','');
+        info.append(node('h3','','Расчётная заявка № '+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
+        head.append(info,node('span','server-order-status',o.status));card.append(head);
+        const details=node('div','server-order-item'),body=node('div','');
+        body.append(node('strong','',o.heraldry),node('p','server-order-meta',o.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения'));
+        const dimensions=[Number.isFinite(o.width)?'Ширина: '+o.width+' см':'',Number.isFinite(o.height)?'Высота: '+o.height+' см':''].filter(Boolean).join(' · ');
+        if(dimensions)body.append(node('p','server-order-meta',dimensions));
+        details.append(body);card.append(details,node('p','server-order-meta','Стоимость согласует менеджер.'));
+      }else throw Error();
+      guestCard.replaceChildren(card);guest.hidden=false;
+    }catch{
+      if(current===generation&&!gate.hidden&&dashboard.hidden&&!adminIntent){
+        guestCard.replaceChildren(node('p','account-panel-lead','Не удалось проверить последнюю заявку. Можно войти по почте или обновить страницу.'));
+        guest.hidden=false;
+      }
+    }
+  }
   const message = find('[data-session-message]');
   const retry = find('[data-session-retry]');
   const login = find('[data-server-login]');
@@ -201,6 +239,7 @@
     message.hidden = !text;
   }
   function hideAccount() {
+    clearGuest();
     clearWithdrawal();
     hideAdmin();
     dashboard.hidden = true;
@@ -308,6 +347,7 @@
           : initial && outcome === 'yandex_success'
             ? 'Не удалось подтвердить серверную сессию. Попробуйте войти снова.'
             : '');
+        await loadGuest(current);
         return;
       }
       if (!response.ok) throw Error('Session unavailable');
@@ -495,7 +535,7 @@
       profileLoaded = true;
       dirty = false;
       profile.hidden = false;
-      setCompletion(!p.registrationComplete);
+      setCompletion(!p.registrationComplete&&!p.email);
       profileStatus('');
     } catch {
       if (current === profileRequest) {
