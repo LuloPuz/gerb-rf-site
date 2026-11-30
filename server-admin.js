@@ -172,31 +172,80 @@ async function changeStatus(o,next,button,selectControl){
  }catch{if(current===generation)message.textContent='Не удалось подтвердить изменение. Обновите список перед повтором.';}
  finally{mutationBusy=false;button.disabled=false;selectControl.disabled=false;}
 }
+const financeEditable=status=>['Новая заявка','Подтверждён','Ожидает оплаты'].includes(status);
+const validDelivery=n=>n===null||typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100000000&&/^\d+(\.\d{1,2})?$/.test(String(n));
+const validGoods=(n,kind)=>n===null?kind==='calculations':Number.isSafeInteger(n)&&n>=1&&n<=(kind==='calculations'?100000000:1000000000);
+const financeTotal=(g,d)=>g===null||d===null?null:(g*100+Math.round(d*100))/100;
+const validFinance=(o,kind)=>validGoods(o.goods,kind)&&validDelivery(o.deliveryPrice)&&o.payableTotal===financeTotal(o.goods,o.deliveryPrice)&&Number.isFinite(Date.parse(o.updatedAt));
+const financialText=n=>n===null?'Уточняется':decimalMoney(n);
+const headlineFinance=o=>o.payableTotal===null?financialText(o.goods):decimalMoney(o.payableTotal);
+function statusAllowed(o,next){
+ return !(next==='Подтверждён'&&o.goods===null)&&!(['Ожидает оплаты','В производстве'].includes(next)&&o.payableTotal===null);
+}
+async function saveFinance(o,kind,goods,delivery,button,fields,refresh){
+ if(mutationBusy||busy||!marker||dashboard.hidden||tab!==kind||!financeEditable(o.status)||!validFinance(o,kind)||!validGoods(goods,kind)||!validDelivery(delivery)||goods===o.goods&&delivery===o.deliveryPrice)return;
+ if(goods===null&&o.status!=='Новая заявка'||delivery===null&&o.status==='Ожидает оплаты')return;
+ const current=generation,session=marker;mutationBusy=true;button.disabled=true;fields.forEach(el=>el.disabled=true);
+ try{
+  const r=await fetch('/api/admin/orders/finance',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json','X-Session-Marker':session},body:JSON.stringify({kind:kind==='calculations'?'calculation':'order',number:o.number,expected:o.status,expectedUpdatedAt:o.updatedAt,goods,deliveryPrice:delivery}),signal:AbortSignal.timeout(12000)});
+  if(current!==generation||session!==marker)return;
+  if(r.status===401||r.status===403){deny('Доступ закрыт. Войдите заново.',true);return;}
+  if(r.status===409){await select(kind);message.textContent='Заказ изменился. Проверьте актуальные данные.';return;}
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  if(current!==generation||session!==marker)return;
+  if(data.number!==o.number||data.kind!==(kind==='calculations'?'calculation':'order')||data.status!==o.status||data.goods!==goods||data.deliveryPrice!==delivery||!validFinance(data,kind))throw Error();
+  await select(kind);if(generation===current+1&&session===marker&&!message.textContent)message.textContent='Стоимость заказа и доставки сохранена.';
+ }catch{if(current===generation&&session===marker)message.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.';}
+ finally{mutationBusy=false;if(current===generation&&session===marker){fields.forEach(el=>el.disabled=false);refresh();}}
+}
+function financePanel(o,kind='orders'){
+ const panel=node('section',undefined,'sa-finance');
+ panel.append(node('h3','Стоимость заказа'));
+ const grid=node('div',undefined,'sa-payment-grid');
+ const editable=financeEditable(o.status)&&(kind!=='calculations'||calculationLifecycle);
+ const gbox=node(editable?'label':'div',undefined,'sa-payment-value'),dbox=node(editable?'label':'div',undefined,'sa-payment-value');
+ gbox.append(node('span',kind==='calculations'?'Стоимость изделия, ₽':'Стоимость товаров, ₽'));
+ dbox.append(node('span','Стоимость доставки, ₽'));
+ const totalBox=node('div',undefined,'sa-payment-value sa-payment-total'),total=node('strong',financialText(o.payableTotal));
+ totalBox.append(node('span','Итого к оплате'),total);
+ grid.append(gbox,dbox,totalBox);
+ if(kind==='orders'&&o.goods!==o.total)panel.append(node('p','Первоначальная стоимость товаров: '+money(o.total),'sa-note'));
+ if(!editable){
+  gbox.append(node('strong',financialText(o.goods)));dbox.append(node('strong',financialText(o.deliveryPrice)));panel.append(grid,node('p','Финансовые данные зафиксированы.','sa-note'));return panel;
+ }
+ const form=node('form',undefined,'sa-finance-form');form.autocomplete='off';
+ const input=(value,min,max,step)=>{const el=node('input');el.type='number';el.min=String(min);el.max=String(max);el.step=String(step);el.inputMode=step===1?'numeric':'decimal';el.placeholder='Уточняется';el.value=value===null?'':String(value);return el;};
+ const goods=input(o.goods,1,kind==='calculations'?100000000:1000000000,1),shipping=input(o.deliveryPrice,0,100000000,0.01);
+ gbox.append(goods);dbox.append(shipping);
+ const button=node('button','Сохранить стоимость','sa-status-save'),feedback=node('p','','sa-note');button.type='submit';feedback.setAttribute('role','status');
+ const value=el=>el.value.trim()===''?null:Number(el.value);
+ function refresh(){
+  const g=value(goods),d=value(shipping),dirty=g!==o.goods||d!==o.deliveryPrice;
+  const valid=goods.checkValidity()&&shipping.checkValidity()&&validGoods(g,kind)&&validDelivery(d)&&(g!==null||o.status==='Новая заявка')&&(d!==null||o.status!=='Ожидает оплаты');
+  total.textContent=valid?financialText(financeTotal(g,d)):'—';
+  button.disabled=!valid||!dirty;
+  feedback.textContent=!valid?'Проверьте суммы.':dirty?'Сохраните стоимость перед изменением статуса.':d===null?'Доставка уточняется. Для бесплатной доставки укажите 0 ₽.':'Стоимость сохранена.';
+  panel.dataset.dirty=dirty?'1':'0';
+ }
+ goods.addEventListener('input',refresh);shipping.addEventListener('input',refresh);
+ form.addEventListener('submit',e=>{e.preventDefault();if(!button.disabled)saveFinance(o,kind,value(goods),value(shipping),button,[goods,shipping],refresh);});
+ const actions=node('div',undefined,'sa-finance-actions');actions.append(feedback,button);form.append(grid,actions);panel.append(form);refresh();return panel;
+}
 function paymentPreparation(o,kind='orders'){
  const orderRef=kind==='calculations'?'Расчётный заказ № '+o.number:'Заказ ДРЖ-'+o.number;
- const panel=node('details',undefined,'sa-payment-prep');
- panel.append(node('summary','Подготовить оплату'));
+ const panel=node('details',undefined,'sa-payment-prep');panel.append(node('summary','Подготовить оплату'));
  const body=node('div',undefined,'sa-payment-prep-body');
- body.append(node('p','Подготовка суммы для оплаты заказа или выставления счёта. Это расчёт, а не выставленный счёт.','sa-note'));
- const grid=node('div',undefined,'sa-payment-grid');
- const goods=node('div',undefined,'sa-payment-value');goods.append(node('span','Стоимость товаров'),node('strong',money(o.total)));
- const deliveryLabel=node('label',undefined,'sa-payment-value');deliveryLabel.append(node('span','Согласованная доставка, ₽'));
- const shipping=node('input');shipping.type='number';shipping.min='0';shipping.max='100000000';shipping.step='0.01';shipping.placeholder='Укажите сумму';shipping.inputMode='decimal';deliveryLabel.append(shipping);
- const totalBox=node('div',undefined,'sa-payment-value sa-payment-total'),total=node('strong','—');totalBox.append(node('span','100% предоплата'),total);grid.append(goods,deliveryLabel,totalBox);body.append(grid);
- const action=node('div',undefined,'sa-payment-actions'),copy=node('button','Скопировать сумму и назначение','sa-status-save'),feedback=node('p','','sa-note');copy.type='button';copy.disabled=true;feedback.setAttribute('role','status');
- function amount(){
-  const shippingNumber=Number(shipping.value),shippingCents=Math.round(shippingNumber*100),goodsCents=o.total*100;
-  if(shipping.value.trim()===''||!shipping.checkValidity()||!Number.isSafeInteger(goodsCents)||goodsCents<=0||!Number.isSafeInteger(shippingCents)||shippingCents<0||!Number.isSafeInteger(goodsCents+shippingCents))return null;
-  return (goodsCents+shippingCents)/100;
- }
- function refresh(){const n=amount();total.textContent=n===null?'—':decimalMoney(n);copy.disabled=n===null;feedback.textContent='';}
- shipping.addEventListener('input',refresh);
+ const n=o.payableTotal;
+ body.append(node('p',n===null?'Сначала сохраните стоимость товаров и доставки.':'Сумма к оплате (100% предоплата): '+decimalMoney(n),'sa-note'));
+ const copy=node('button','Скопировать сумму и назначение','sa-status-save'),feedback=node('p','','sa-note');copy.type='button';copy.disabled=n===null;feedback.setAttribute('role','status');
  copy.addEventListener('click',async()=>{
-  const n=amount();if(n===null||dashboard.hidden||!marker||tab!==kind)return;
-  const text=orderRef+'\nТовары: '+money(o.total)+'\nДоставка: '+decimalMoney(Number(shipping.value))+'\nК оплате (100% предоплата): '+decimalMoney(n)+'\nНазначение: Предоплата за товар, '+orderRef;
-  try{await navigator.clipboard.writeText(text);feedback.textContent='Скопировано. Используйте данные при создании ссылки в банке или счёта.';}catch{feedback.textContent='Не удалось скопировать. Сумму и номер заказа можно переписать вручную.';}
+  if(n===null||dashboard.hidden||!marker||tab!==kind||mutationBusy)return;
+  if(panel.parentElement?.querySelector('.sa-finance[data-dirty="1"]')){feedback.textContent='Сначала сохраните изменённую стоимость.';return;}
+  const text=[orderRef,'Товары: '+money(o.goods),'Доставка: '+decimalMoney(o.deliveryPrice),'К оплате (100% предоплата): '+decimalMoney(n),'Назначение: Предоплата за товар, '+orderRef].join('\n');
+  try{await navigator.clipboard.writeText(text);feedback.textContent='Скопировано.';}catch{feedback.textContent='Не удалось скопировать. Сумму можно переписать вручную.';}
  });
- action.append(copy);body.append(action,feedback,node('p','Эквайринг и кассовые чеки ещё не подключены. Расчёт не сохраняется, платёж не создаётся и статус заказа не меняется.','sa-note'));panel.append(body);return panel;
+ body.append(copy,feedback,node('p','Платёж не создаётся. Эквайринг и кассовые чеки ещё не подключены.','sa-note'));panel.append(body);return panel;
 }
 function renderOrders(){
  const q=$('[data-order-search]').value.trim().toLowerCase(),status=$('[data-order-filter]').value;
@@ -206,7 +255,7 @@ function renderOrders(){
  for(const o of list){
   const card=node('article',undefined,'sa-order'),head=node('div',undefined,'sa-order-head'),title=node('div');
   title.append(node('h2','ДРЖ-'+o.number),node('p',date(o.createdAt),'sa-note'));
-  head.append(title,node('span',o.status,'sa-pill'),node('strong',money(o.total)));card.append(head);
+  head.append(title,node('span',o.status,'sa-pill'),node('strong',headlineFinance(o)));card.append(head);
   const details=node('details');details.append(node('summary','Подробнее о заказе'));
   const contact=node('div',undefined,'sa-details');
   for(const [label,value] of [['Имя',o.customer?.name],['Телефон',o.customer?.phone],['Email',o.customer?.email],['Организация',o.customer?.organization],['ИНН',o.customer?.inn],['Доставка',o.delivery],['Адрес',o.customer?.address],['Комментарий',o.comment]]){const el=node('p');el.append(node('strong',label+': '),document.createTextNode(value||'—'));contact.append(el);}
@@ -218,6 +267,7 @@ function renderOrders(){
   if(o.customer?.name)quick.append(node('strong',o.customer.name));
   for(const [value,scheme] of [[o.customer?.phone,'tel:'],[o.customer?.email,'mailto:']]){if(typeof value!=='string'||!value)continue;const a=node('a',value);a.href=scheme+value;quick.append(a);}
   if(quick.childNodes.length)head.after(quick);
+  card.append(financePanel(o));
   if(['Подтверждён','Ожидает оплаты'].includes(o.status))card.append(paymentPreparation(o));
   const available=transitions[o.status]||[];
   if(available.length){
@@ -227,7 +277,7 @@ function renderOrders(){
    for(const value of available){const option=node('option',value);option.value=value;selectControl.append(option);}
    const button=node('button','Изменить статус','sa-status-save');button.type='button';button.disabled=true;
    selectControl.addEventListener('change',()=>button.disabled=!selectControl.value);
-   button.addEventListener('click',()=>changeStatus(o,selectControl.value,button,selectControl));
+   button.addEventListener('click',()=>{if(card.querySelector('.sa-finance[data-dirty="1"]')){message.textContent='Сначала сохраните изменённую стоимость.';return;}if(!statusAllowed(o,selectControl.value)){message.textContent='Сначала сохраните стоимость заказа и доставки.';return;}changeStatus(o,selectControl.value,button,selectControl);});
    action.append(selectControl,button);card.append(action);
   }
   target.append(card);
@@ -952,7 +1002,7 @@ function validAdminCalculation(q){
  ['offer','custom_size'].includes(q.kind)&&typeof q.linked==='boolean'&&typeof q.heraldry==='string'&&
  (q.sku===null||typeof q.sku==='string')&&typeof q.comment==='string'&&
  [q.widthCm,q.heightCm].every(v=>v===null||(Number.isFinite(v)&&v>0&&v<=10000))&&
- (q.quotedPrice===null||validCost(q.quotedPrice))&&Number.isFinite(Date.parse(q.createdAt))&&Number.isFinite(Date.parse(q.updatedAt))&&
+ (q.quotedPrice===null||validCost(q.quotedPrice))&&validFinance(q,'calculations')&&q.goods===q.quotedPrice&&Number.isFinite(Date.parse(q.createdAt))&&Number.isFinite(Date.parse(q.updatedAt))&&
  q.customer&&['name','phone','email'].every(k=>typeof q.customer[k]==='string')&&
  Array.isArray(q.history)&&q.history.every(h=>h&&calculationStatuses.has(h.status)&&Number.isFinite(Date.parse(h.at)));
 }
@@ -997,27 +1047,21 @@ async function saveCalculation(q,next,price,button,controls){
  finally{mutationBusy=false;if(current===generation){controls.forEach(el=>el.disabled=false);controls.at(-1).dispatchEvent(new Event('change'));}}
 }
 function calculationEditor(q){
- const form=node('form',undefined,'sa-calculation-editor');form.autocomplete='off';
- const priceLabel=node('label','Стоимость, ₽'),price=node('input');price.type='number';price.min='1';price.max='100000000';price.step='1';price.inputMode='numeric';price.placeholder='Уточняется';price.value=q.quotedPrice===null?'':String(q.quotedPrice);priceLabel.append(price);
+ const form=node('form',undefined,'sa-status-action');
  const statusLabel=node('label','Статус'),selectControl=node('select');
+ selectControl.setAttribute('aria-label','Новый статус расчётного заказа');
  for(const v of [q.status,...transitions[q.status]]){const option=node('option',v);option.value=v;selectControl.append(option);}
  statusLabel.append(selectControl);
- const button=node('button','Сохранить изменения','sa-status-save');button.type='submit';button.disabled=true;
- const feedback=node('p','','sa-note sa-calculation-feedback');feedback.setAttribute('role','status');
- const rawPrice=()=>price.value.trim()===''?null:Number(price.value);
- function refresh(){
-  const next=selectControl.value,locked=q.status!=='Новая заявка'||next==='Отменён';
-  price.disabled=locked;if(locked)price.value=q.quotedPrice===null?'':String(q.quotedPrice);
-  const amount=rawPrice(),required=!['Новая заявка','Отменён'].includes(next),same=next===q.status;
-  let hint='';
-  if(price.validity.badInput||(amount!==null&&!validCost(amount)))hint='Введите целую сумму от 1 до 100 000 000 ₽.';
-  else if(required&&amount===null)hint='Сначала укажите стоимость заказа.';
-  else if(q.status!=='Новая заявка')hint='Стоимость зафиксирована после подтверждения.';
-  feedback.textContent=hint;button.disabled=price.validity.badInput||(amount!==null&&!validCost(amount))||(required&&amount===null)||(same&&(q.status!=='Новая заявка'||amount===q.quotedPrice));
- }
- price.addEventListener('input',refresh);selectControl.addEventListener('change',refresh);
- form.addEventListener('submit',e=>{e.preventDefault();if(!button.disabled&&!price.validity.badInput)saveCalculation(q,selectControl.value,rawPrice(),button,[price,selectControl]);});
- form.append(priceLabel,statusLabel,button,feedback);refresh();return form;
+ const button=node('button','Изменить статус','sa-status-save');button.type='submit';button.disabled=true;
+ selectControl.addEventListener('change',()=>button.disabled=selectControl.value===q.status);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(button.disabled)return;
+  if(form.parentElement?.querySelector('.sa-finance[data-dirty="1"]')){message.textContent='Сначала сохраните изменённую стоимость.';return;}
+  if(!statusAllowed(q,selectControl.value)){message.textContent='Сначала сохраните стоимость заказа и доставки.';return;}
+  saveCalculation(q,selectControl.value,q.quotedPrice,button,[selectControl]);
+ });
+ form.append(statusLabel,button);return form;
 }
 function renderCalculations(){
  const query=$('[data-calculation-search]').value.trim().toLowerCase(),status=$('[data-calculation-filter]').value;
@@ -1028,7 +1072,7 @@ function renderCalculations(){
   const card=node('article',undefined,'sa-order sa-calculation'),head=node('div',undefined,'sa-order-head'),title=node('div');
   title.append(node('h2','Расчётный заказ № '+q.number),node('p',date(q.createdAt),'sa-note'));
   const pill=node('span',displayCalculationStatus(q.status),'sa-pill sa-calculation-pill');pill.dataset.status=displayCalculationStatus(q.status);
-  head.append(title,pill,node('strong',q.quotedPrice===null?'Уточняется':money(q.quotedPrice),'sa-calculation-total'));card.append(head);
+  head.append(title,pill,node('strong',headlineFinance(q),'sa-calculation-total'));card.append(head);
   const item=node('div',undefined,'sa-calculation-product');item.append(node('strong',q.heraldry),node('p',[q.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения',q.sku?'Арт. '+q.sku:''].filter(Boolean).join(' · '),'sa-note'));
   const dims=[q.widthCm===null?'':'Ширина: '+q.widthCm+' см',q.heightCm===null?'':'Высота: '+q.heightCm+' см'].filter(Boolean);
   item.append(node('p',dims.length?dims.join(' · '):'Размер уточняется','sa-calculation-dimensions'));card.append(item);
@@ -1043,7 +1087,8 @@ function renderCalculations(){
   card.append(details);
   if(!calculationLifecycle)card.append(node('p','Обновление обработки заказов. Редактирование временно недоступно.','sa-note'));
   else{
-   if(['Подтверждён','Ожидает оплаты'].includes(q.status)&&q.quotedPrice!==null)card.append(paymentPreparation({number:q.number,total:q.quotedPrice},'calculations'));
+   card.append(financePanel(q,'calculations'));
+   if(['Подтверждён','Ожидает оплаты'].includes(q.status))card.append(paymentPreparation(q,'calculations'));
    if(transitions[q.status])card.append(calculationEditor(q));
    else card.append(node('p','Заказ закрыт. Редактирование недоступно.','sa-note'));
   }
@@ -1069,7 +1114,7 @@ async function load(more){
   const list=isOrders?data.orders:data.variants;
   if(!Array.isArray(list)||(isOrders&&list.length>20))throw Error();
   if(isOrders){
-   if(!list.every(o=>o&&typeof o.number==='string'&&typeof o.status==='string'&&Number.isSafeInteger(o.total)&&Array.isArray(o.items)))throw Error();
+   if(!list.every(o=>o&&typeof o.number==='string'&&typeof o.status==='string'&&Number.isSafeInteger(o.total)&&validFinance(o,'orders')&&Array.isArray(o.items)))throw Error();
    orders=more?[...orders,...list]:list;orderCursor=data.nextBefore;
    renderOrders();moreButton.hidden=!orderCursor;
   }else{
