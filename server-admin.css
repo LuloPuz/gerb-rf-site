@@ -79,3 +79,5 @@ body select:not([multiple]):not([size]),body select:not([multiple])[size="1"]{-w
 .sa-order-contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px;margin:10px 0;background:#f7f6f2;border-radius:9px;font-size:14px}.sa-order-contact a{color:#173e60;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.sa-order-contact strong{color:#14283a}
 .sa-order-contact>*{min-width:0;max-width:100%}.sa-order-contact strong{overflow-wrap:anywhere}.sa-order-contact a{display:inline-block}
 @media(max-width:480px){.sa-order-contact{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}}
+
+.sa-calculation-pill[data-status="Подтверждён"]{background:#f8efd8;color:#775813}.sa-calculation-pill[data-status="Ожидает оплаты"]{background:#e7f0fc;color:#22569a}.sa-calculation-pill[data-status="В производстве"]{background:#f4edda;color:#775813}.sa-calculation-pill[data-status="Отправлен"]{background:#e7f0fc;color:#22569a}.sa-calculation-pill[data-status="Получен"]{background:#e4f3e9;color:#28623f}.sa-calculation-pill[data-status="Отменён"]{background:#f5e9e9;color:#8a3939}

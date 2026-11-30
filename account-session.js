@@ -28,8 +28,8 @@
       }else if(['custom_size','offer'].includes(o.kind)&&typeof o.heraldry==='string'){
         card=node('article','server-order-card');
         const head=node('div','server-order-head'),info=node('div','');
-        info.append(node('h3','','Расчётная заявка № '+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
-        head.append(info,node('span','server-order-status',o.status));card.append(head);
+        info.append(node('h3','','Расчётный заказ № '+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
+        head.append(info,node('span','server-order-status',({'На расчёте':'Новая заявка','Предложение отправлено':'Новая заявка','Согласовано':'Подтверждён','Отменено':'Отменён'}[o.status]||o.status)));card.append(head);
         const details=node('div','server-order-item'),body=node('div','');
         body.append(node('strong','',o.heraldry),node('p','server-order-meta',o.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения'));
         const dimensions=[Number.isFinite(o.width)?'Ширина: '+o.width+' см':'',Number.isFinite(o.height)?'Высота: '+o.height+' см':''].filter(Boolean).join(' · ');
@@ -714,8 +714,8 @@
   }
   function renderCalculation(q){
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
-    info.append(node('h3','','Расчётная заявка № '+q.number),node('p','server-order-meta',new Date(q.createdAt).toLocaleDateString('ru-RU')));
-    head.append(info,node('span','server-order-status',q.status));card.append(head);
+    info.append(node('h3','','Расчётный заказ № '+q.number),node('p','server-order-meta',new Date(q.createdAt).toLocaleDateString('ru-RU')));
+    head.append(info,node('span','server-order-status',({'На расчёте':'Новая заявка','Предложение отправлено':'Новая заявка','Согласовано':'Подтверждён','Отменено':'Отменён'}[q.status]||q.status)));card.append(head);
     const details=node('div','server-order-item'),body=node('div','');
     body.append(node('strong','',q.heraldry),node('p','server-order-meta',[q.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения',q.sku?'Арт. '+q.sku:''].filter(Boolean).join(' · ')));
     const dims=[q.width!==null?'Ширина: '+q.width+' см':'',q.height!==null?'Высота: '+q.height+' см':''].filter(Boolean).join(' · ');
@@ -741,7 +741,7 @@
       data.calculations.forEach(q=>calculationsList.append(renderCalculation(q)));
       calculationsBefore=data.nextBefore;calculationsLoaded=true;
       calculationsMore.hidden=!calculationsBefore;
-      calculationsStatus.textContent=calculationsList.children.length?'':'У вас пока нет расчётных заявок.';
+      calculationsStatus.textContent=calculationsList.children.length?'':'У вас пока нет расчётных заказов.';
     }catch{
       if(current===calculationsGeneration){calculationsStatus.textContent='Не удалось загрузить заявки. Повторите попытку.';calculationsRetry.hidden=false;}
     }finally{
