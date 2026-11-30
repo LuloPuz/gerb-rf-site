@@ -25,16 +25,8 @@
         const order={...o,items:Array.isArray(o.items)?o.items.map(i=>({...i,finish:''})):null};
         if(!validOrder(order))throw Error();
         card=renderOrder(order);
-      }else if(['custom_size','offer'].includes(o.kind)&&typeof o.heraldry==='string'){
-        card=node('article','server-order-card');
-        const head=node('div','server-order-head'),info=node('div','');
-        info.append(node('h3','','Расчётный заказ № '+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
-        head.append(info,node('span','server-order-status',({'На расчёте':'Новая заявка','Предложение отправлено':'Новая заявка','Согласовано':'Подтверждён','Отменено':'Отменён'}[o.status]||o.status)));card.append(head);
-        const details=node('div','server-order-item'),body=node('div','');
-        body.append(node('strong','',o.heraldry),node('p','server-order-meta',o.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения'));
-        const dimensions=[Number.isFinite(o.width)?'Ширина: '+o.width+' см':'',Number.isFinite(o.height)?'Высота: '+o.height+' см':''].filter(Boolean).join(' · ');
-        if(dimensions)body.append(node('p','server-order-meta',dimensions));
-        details.append(body);card.append(details,node('p','server-order-meta','Стоимость согласует менеджер.'));
+      }else if(validCalculation(o)){
+        card=renderCalculation(o);
       }else throw Error();
       guestCard.replaceChildren(card);guest.hidden=false;
     }catch{
@@ -622,10 +614,32 @@
   function node(tag,cls,text){
     const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
   }
-  const rub=value=>new Intl.NumberFormat('ru-RU').format(value)+' ₽';
+  const rub=value=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(value)+' ₽';
+  const displayMoney=value=>value===null?'Уточняется':rub(value);
+  function validFinance(o,calculation){
+    const g=o.goods,d=o.deliveryPrice;
+    if(!(calculation&&g===null||Number.isSafeInteger(g)&&g>0))return false;
+    if(!(d===null||typeof d==='number'&&Number.isFinite(d)&&d>=0&&d<=100000000&&/^\d+(\.\d{1,2})?$/.test(String(d))))return false;
+    return o.payableTotal===(g===null||d===null?null:(g*100+Math.round(d*100))/100);
+  }
+  function renderFinance(o,calculation=false){
+    const section=node('div','customer-order-finance');
+    const changed=!calculation&&o.total!==o.goods;
+    if(changed){
+      const initial=node('div','customer-finance-row');
+      initial.append(node('span','','Первоначальная стоимость товаров'),node('span','',rub(o.total)));section.append(initial);
+    }
+    const goods=node('div','customer-finance-row'),delivery=node('div','customer-finance-row'),total=node('div','server-order-total customer-finance-total');
+    goods.append(node('span','',calculation?'Стоимость изделия':changed?'Согласованная стоимость товаров':'Стоимость товаров'),node('strong','',displayMoney(o.goods)));
+    delivery.append(node('span','','Доставка'),node('strong','',displayMoney(o.deliveryPrice)));
+    total.append(node('span','',o.status==='Отменён'||o.status==='Отменено'?'Итоговая стоимость':'Итого к оплате'),node('strong','',displayMoney(o.payableTotal)));
+    section.append(goods,delivery,total);
+    if(o.payableTotal===null&&!['Отменён','Отменено','Получен'].includes(o.status))section.append(node('p','server-order-meta','Окончательная сумма будет доступна после согласования стоимости изделия и доставки.'));
+    return section;
+  }
   function validOrder(o){
     return o&&typeof o.number==='string'&&/^[1-9]\d*$/.test(o.number)&&typeof o.status==='string'&&
-      Number.isSafeInteger(o.total)&&o.total>0&&Number.isFinite(Date.parse(o.createdAt))&&Array.isArray(o.items)&&
+      Number.isSafeInteger(o.total)&&o.total>0&&validFinance(o,false)&&Number.isFinite(Date.parse(o.createdAt))&&Array.isArray(o.items)&&
       o.items.length<=50&&o.items.every(i=>i&&typeof i.title==='string'&&typeof i.sku==='string'&&
         typeof i.size==='string'&&typeof i.finish==='string'&&Number.isInteger(i.quantity)&&i.quantity>0&&Number.isSafeInteger(i.price)&&i.price>0);
   }
@@ -651,6 +665,7 @@
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
     info.append(node('h3','','Заказ ДРЖ-'+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
     const badge=node('span','server-order-status',o.status);badge.dataset.stage=String(orderStages.indexOf(o.status));head.append(info,badge);card.append(head,orderProgress(o));
+    if(o.goods!==o.total)card.append(node('p','server-order-meta','В составе заказа указаны первоначальные цены. Согласованная стоимость приведена ниже.'));
     o.items.forEach(i=>{
       const row=node('div','server-order-item'),details=node('div','');
       details.append(node('strong','',i.title),node('p','server-order-meta',[i.sku?'Арт. '+i.sku:'',i.size,i.finish].filter(Boolean).join(' · ')),node('p','server-order-meta',i.quantity+' шт. × '+rub(i.price)));
@@ -662,7 +677,7 @@
       }catch{}
       row.append(details,node('strong','server-order-price',rub(i.quantity*i.price)));card.append(row);
     });
-    const total=node('div','server-order-total');total.append(node('span','','Стоимость товаров'),node('strong','',rub(o.total)));card.append(total);
+    card.append(renderFinance(o));
     const actions=node('div','order-customer-actions'),copy=node('button','account-signout','Копировать номер'),contact=node('a','account-signout','Связаться по заказу');copy.type='button';
     const feedback=node('span','server-order-meta','');feedback.setAttribute('role','status');
     copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('ДРЖ-'+o.number);feedback.textContent='Номер скопирован';}catch{feedback.textContent='Номер: ДРЖ-'+o.number;}});
@@ -710,18 +725,19 @@
       ['custom_size','offer'].includes(q.kind)&&typeof q.status==='string'&&typeof q.heraldry==='string'&&
       (q.sku===null||typeof q.sku==='string')&&Number.isFinite(Date.parse(q.createdAt))&&
       [q.width,q.height].every(v=>v===null||(Number.isFinite(v)&&v>0&&v<=10000))&&
-      (q.quotedPrice===null||(Number.isSafeInteger(q.quotedPrice)&&q.quotedPrice>0));
+      (q.quotedPrice===null||(Number.isSafeInteger(q.quotedPrice)&&q.quotedPrice>0))&&validFinance(q,true)&&q.goods===q.quotedPrice;
   }
   function renderCalculation(q){
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
     info.append(node('h3','','Расчётный заказ № '+q.number),node('p','server-order-meta',new Date(q.createdAt).toLocaleDateString('ru-RU')));
-    head.append(info,node('span','server-order-status',({'На расчёте':'Новая заявка','Предложение отправлено':'Новая заявка','Согласовано':'Подтверждён','Отменено':'Отменён'}[q.status]||q.status)));card.append(head);
+    const status=({'На расчёте':'Новая заявка','Предложение отправлено':'Новая заявка','Согласовано':'Подтверждён','Отменено':'Отменён'}[q.status]||q.status);
+    const badge=node('span','server-order-status',status);badge.dataset.stage=String(orderStages.indexOf(status));head.append(info,badge);card.append(head,orderProgress({...q,status}));
     const details=node('div','server-order-item'),body=node('div','');
     body.append(node('strong','',q.heraldry),node('p','server-order-meta',[q.kind==='custom_size'?'Индивидуальный размер':'Запрос предложения',q.sku?'Арт. '+q.sku:''].filter(Boolean).join(' · ')));
     const dims=[q.width!==null?'Ширина: '+q.width+' см':'',q.height!==null?'Высота: '+q.height+' см':''].filter(Boolean).join(' · ');
     if(dims)body.append(node('p','server-order-meta',dims));
     details.append(body);card.append(details);
-    const total=node('div','server-order-total');total.append(node('span','','Стоимость'),node('strong','',q.quotedPrice===null?'Уточняется':rub(q.quotedPrice)));card.append(total);
+    card.append(renderFinance(q,true));
     return card;
   }
   async function loadCalculations(more=false){
