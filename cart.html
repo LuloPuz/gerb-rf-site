@@ -399,6 +399,22 @@
 [data-cart-page]:not(.order-completed) .commerce-shell:not(:has(.checkout-panel:not([hidden]))):not(:has(.cart-empty))>.cart-main{grid-column:2;grid-row:1}
 }
 </style>
+<style>
+/* Empty basket is a distinct state, not a zero-value checkout. */
+[data-cart-page] .commerce-shell:has(.cart-empty){grid-template-columns:minmax(0,1fr);gap:0}
+[data-cart-page] .commerce-shell:has(.cart-empty)>.cart-sidebar{display:none!important}
+[data-cart-page] .commerce-shell:has(.cart-empty)>.cart-main{grid-column:1/-1;width:100%;min-width:0}
+[data-cart-page] .commerce-shell:has(.cart-empty) .cart-list{grid-column:1/-1;width:100%;border:0;background:transparent}
+[data-cart-page] .cart-empty{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:320px;padding:36px 22px;background:#fff;border:1px solid #ded8ce;border-radius:14px;text-align:center}
+[data-cart-page] .cart-empty-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f4efe4;color:#92703b;margin-bottom:20px}
+[data-cart-page] .cart-empty-icon svg{width:30px;height:30px}
+[data-cart-page] .cart-empty strong{font:400 clamp(27px,3vw,38px)/1.2 "PT Serif",Georgia,serif;color:#10273c}
+[data-cart-page] .cart-empty p{font:400 15px/1.6 Manrope,Arial,sans-serif;color:#526373;margin:12px 0 24px}
+[data-cart-page] .cart-empty .button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border:1px solid #10283e;border-radius:9px;background:#10283e;color:#fff;font:650 15px/1.4 Manrope,Arial,sans-serif;text-decoration:none}
+[data-cart-page] .cart-empty .button:hover{background:#244661}
+[data-cart-page] .cart-empty-link{margin-top:16px;font:650 14px/1.5 Manrope,Arial,sans-serif;color:#34495b;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){[data-cart-page] .cart-empty{min-height:280px;padding:28px 16px}}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
@@ -459,7 +475,7 @@
 </svg></span><div class="cart-payment-copy"><strong>Система быстрых платежей</strong></div></div><div class="cart-payment-row"><span class="cart-payment-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l5 5v21H8zM19 3v6h5M12 14h8M12 19h8M12 24h5"/></svg></span><div class="cart-payment-copy"><strong>Оплата по счёту</strong><small>Для организаций и ИП</small></div></div></div><p class="cart-payment-status">Оплата доступна после согласования заказа и стоимости доставки.</p><a href="payment-delivery.html#payment">Подробнее об оплате</a></section></aside></div>
 </div></main>
 <footer class="site-footer"><div class="container footer-grid"><div class="brand footer-brand"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></div><div><h3>Каталог</h3><a href="catalog.html">Весь каталог</a><a href="gerb-rf.html">Герб РФ</a><a href="gerb-moskvy.html">Герб Москвы</a></div><div><h3>Покупателям</h3><a href="payment-delivery.html#payment">Оплата</a><a href="payment-delivery.html#delivery">Доставка</a><a href="payment-delivery.html#contacts">Контакты</a><a href="privacy.html">Политика обработки данных</a><a href="account.html">Личный кабинет</a><a href="cart.html">Корзина</a><a href="sale-terms.html">Условия продажи и возврата</a></div></div><div class="container legal-line"><span>© <span id="year"></span> Держава</span><span>Сайт не является официальным сайтом государственного органа.</span></div></footer>
-<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261201-number1" data-shop-runtime="true"></script>
+<script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261201-empty1" data-shop-runtime="true"></script>
 
 <script src="phone-input.js?v=20261128-phone1"></script>
 <script src="address-suggestions.js?v=20261129-auto2"></script>
