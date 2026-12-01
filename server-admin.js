@@ -245,8 +245,77 @@ function paymentPreparation(o,kind='orders'){
   const text=[orderRef,'Товары: '+money(o.goods),'Доставка: '+decimalMoney(o.deliveryPrice),'К оплате (100% предоплата): '+decimalMoney(n),'Назначение: Предоплата за товар, '+orderRef].join('\n');
   try{await navigator.clipboard.writeText(text);feedback.textContent='Скопировано.';}catch{feedback.textContent='Не удалось скопировать. Сумму можно переписать вручную.';}
  });
- body.append(copy,feedback,node('p','Платёж не создаётся. Эквайринг и кассовые чеки ещё не подключены.','sa-note'));panel.append(body);return panel;
+ body.append(copy,feedback,node('p','Копирование суммы не создаёт платёж. Счёт выставляется менеджером вне сайта.','sa-note'));panel.append(body);return panel;
 }
+// Load a single order's payment data only when its payment section is opened.
+function paymentPanel(o,kind='orders'){
+ const panel=node('details',undefined,'sa-payment-prep sa-live-payment');
+ const summary=node('summary','Оплата');
+ const body=node('div',undefined,'sa-payment-prep-body');
+ const result=node('div',undefined,'sa-live-payment-result');
+ const feedback=node('p','Откройте раздел для проверки оплаты.','sa-note');feedback.setAttribute('role','status');
+ const refresh=node('button','Обновить оплату','sa-status-save');refresh.type='button';
+ const actions=node('div',undefined,'sa-payment-actions');actions.append(refresh);
+ body.append(result,feedback,actions);panel.append(summary,body);
+ const current=generation,session=marker,apiKind=kind==='calculations'?'calculation':'order';
+ let loading=false,attempt=0;
+ const valid=()=>current===generation&&session===marker&&!!session&&!dashboard.hidden&&tab===kind&&panel.isConnected;
+ const kopecks=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,11})$/.test(v)&&BigInt(v)<=110000000000n;
+ const amount=v=>kopecks(v)?decimalMoney(Number(v)/100):'Уточняется';
+ const methods={sbp:'СБП',bank_card:'Банковская карта',bank_transfer:'По счёту'};
+ const states={reserved:'Ожидает оплаты',unknown:'Требуется сверка',pending:'Ожидает оплаты',waiting_for_capture:'Ожидает подтверждения',succeeded:'Оплачено',canceled:'Отменён'};
+ const receipts={reserved:'Подготовлен',unknown:'Требуется сверка',pending:'В обработке',succeeded:'Зарегистрирован',canceled:'Не зарегистрирован'};
+ function field(label,value){const el=node('div',undefined,'sa-live-payment-field');el.append(node('span',label),node('strong',value));return el;}
+ async function loadPayment(){
+  if(!valid()||loading)return;
+  loading=true;const id=++attempt;refresh.disabled=true;feedback.textContent='Проверяем оплату…';result.replaceChildren();
+  summary.textContent='Оплата';
+  try{
+   const params=new URLSearchParams({kind:apiKind,number:o.number});
+   const r=await fetch('/api/admin/orders/payment?'+params,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json','X-Session-Marker':session},signal:AbortSignal.timeout(12000)});
+   if(!valid()||id!==attempt)return;
+   if(r.status===401||r.status===403){deny('Доступ закрыт. Войдите заново.',true);return;}
+   if(r.status===409){feedback.textContent='Сессия изменилась. Обновите страницу.';return;}
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const v=await r.json();if(!valid()||id!==attempt)return;
+   if(!v||v.kind!==apiKind||v.number!==o.number||typeof v.orderStatus!=='string'||
+    !Number.isFinite(Date.parse(v.updatedAt))||typeof v.onlineEnabled!=='boolean'||typeof v.bankReservationEnabled!=='boolean'||
+    !(v.payableKopecks===null||kopecks(v.payableKopecks))||!Object.hasOwn(v,'payment'))throw Error();
+   const p=v.payment;
+   if(p!==null&&(!p||!Object.hasOwn(methods,p.method)||!Object.hasOwn(states,p.status)||!kopecks(p.amountKopecks)||
+    !kopecks(p.refundedKopecks)||!kopecks(p.remainingKopecks)||!Array.isArray(p.recentRefunds)||
+    typeof p.refundUnresolved!=='boolean'))throw Error();
+   const grid=node('div',undefined,'sa-live-payment-grid');
+   let status=p===null?(v.orderStatus==='Отменён'?'Заказ отменён':'Не оплачено'):states[p.status];
+   if(p&&p.status==='succeeded'&&BigInt(p.refundedKopecks)>0n)status=p.remainingKopecks==='0'?'Возвращено':'Частичный возврат';
+   summary.textContent='Оплата · '+status;
+   const state=field('Статус оплаты',status);state.dataset.state=p?.status==='succeeded'&&p.refundedKopecks==='0'?'paid':p?.status==='unknown'||p?.refundUnresolved?'warning':'neutral';
+   grid.append(state,field('Способ оплаты',p?methods[p.method]:'Не выбран'),field('К оплате',amount(v.payableKopecks)));
+   result.append(grid);
+   if(p){
+    if(p.succeededAt)result.append(node('p','Подтверждена: '+date(p.succeededAt),'sa-note'));
+    if(p.method==='bank_transfer')result.append(node('p','Счёт и реквизиты согласовываются с менеджером вне сайта.','sa-note'));
+    else{
+     const fiscal=node('div',undefined,'sa-live-payment-grid sa-live-payment-fiscal');
+     fiscal.append(field('Чек предоплаты',p.receiptRegistration?receipts[p.receiptRegistration]||'Требуется проверка':'Нет данных'),
+      field('Чек полного расчёта',p.settlementStatus?receipts[p.settlementStatus]||'Требуется проверка':'Не сформирован'));
+     result.append(fiscal);
+    }
+    if(p.refundedKopecks!=='0'||p.refundUnresolved)result.append(node('p','Возвращено: '+amount(p.refundedKopecks)+(p.refundUnresolved?' · Возврат требует проверки.':''),'sa-note'));
+   }
+   if(v.orderStatus!==o.status||v.payableKopecks!==(o.payableTotal===null?null:String(Math.round(o.payableTotal*100)))){
+    feedback.textContent='Заказ изменился. Обновите список заказов.';
+   }else{
+    feedback.textContent=!v.onlineEnabled&&!v.bankReservationEnabled?'Приём новых платежей отключён.':'Данные оплаты обновлены.';
+   }
+  }catch{if(valid()&&id===attempt){summary.textContent='Оплата · Нет данных';result.replaceChildren();feedback.textContent='Не удалось проверить оплату. Повторите запрос.';}}
+  finally{if(id===attempt){loading=false;refresh.disabled=false;}}
+ }
+ panel.addEventListener('toggle',()=>{if(panel.open)loadPayment();});
+ refresh.addEventListener('click',loadPayment);
+ return panel;
+}
+
 function renderOrders(){
  const q=$('[data-order-search]').value.trim().toLowerCase(),status=$('[data-order-filter]').value;
  const list=orders.filter(o=>(!status||o.status===status)&&(!q||[o.number,'ДРЖ-'+o.number,o.customer?.name,o.customer?.phone,o.customer?.email,o.customer?.organization,...(o.items||[]).map(i=>i.sku)].join(' ').toLowerCase().includes(q)));
@@ -267,7 +336,7 @@ function renderOrders(){
   if(o.customer?.name)quick.append(node('strong',o.customer.name));
   for(const [value,scheme] of [[o.customer?.phone,'tel:'],[o.customer?.email,'mailto:']]){if(typeof value!=='string'||!value)continue;const a=node('a',value);a.href=scheme+value;quick.append(a);}
   if(quick.childNodes.length)head.after(quick);
-  card.append(financePanel(o));
+  card.append(financePanel(o),paymentPanel(o));
   if(['Подтверждён','Ожидает оплаты'].includes(o.status))card.append(paymentPreparation(o));
   const available=transitions[o.status]||[];
   if(available.length){
@@ -1087,7 +1156,7 @@ function renderCalculations(){
   card.append(details);
   if(!calculationLifecycle)card.append(node('p','Обновление обработки заказов. Редактирование временно недоступно.','sa-note'));
   else{
-   card.append(financePanel(q,'calculations'));
+   card.append(financePanel(q,'calculations'),paymentPanel(q,'calculations'));
    if(['Подтверждён','Ожидает оплаты'].includes(q.status))card.append(paymentPreparation(q,'calculations'));
    if(transitions[q.status])card.append(calculationEditor(q));
    else card.append(node('p','Заказ закрыт. Редактирование недоступно.','sa-note'));
