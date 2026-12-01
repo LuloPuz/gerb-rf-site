@@ -215,10 +215,12 @@
   let orderGeneration=0, ordersBusy=false, ordersLoaded=false, nextBefore=null;
   let completing = false;
   let selectedTab = 'orders';
+  try{const paymentTab=sessionStorage.getItem('derzhava:payment-return-tab');sessionStorage.removeItem('derzhava:payment-return-tab');if(['orders','calculations'].includes(paymentTab))selectedTab=paymentTab;}catch{}
   let profileRequest = 0, profileBusy = false, profileLoaded = false, dirty = false;
   const canonical = location.origin === 'https://gerbrf.ru';
   let generation = 0, loggingOut = false, pending = false;
-  let paymentSessionMarker=null;
+  let paymentSessionMarker=null,paymentWriteBusy=false;
+  const paymentReview=new Set();
   const url = new URL(location.href);
   const outcome = url.searchParams.get('auth');
   if (url.searchParams.has('auth') || url.searchParams.has('test')) {
@@ -647,7 +649,10 @@
     const refreshButton=node('button','customer-payment-refresh','Обновить статус оплаты');refreshButton.type='button';
     body.append(content,message,refreshButton);panel.append(heading,body);
     const current=generation,session=paymentSessionMarker;
-    let loading=false,attempt=0;
+    let loading=false,attempt=0,submitting=false;
+    const reviewKey='derzhava:payment-review:'+kind+':'+o.number;
+    const needsReview=()=>{try{return paymentReview.has(reviewKey)||sessionStorage.getItem(reviewKey)==='1';}catch{return paymentReview.has(reviewKey);}};
+    const markReview=flag=>{if(flag)paymentReview.add(reviewKey);else paymentReview.delete(reviewKey);try{if(flag)sessionStorage.setItem(reviewKey,'1');else sessionStorage.removeItem(reviewKey);}catch{}};
     const valid=()=>current===generation&&!!session&&session===paymentSessionMarker&&!dashboard.hidden&&!loggingOut&&panel.isConnected;
     const money=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,11})$/.test(v)&&BigInt(v)<=110000000000n;
     const amount=v=>money(v)?rub(Number(v)/100):'Уточняется';
@@ -665,8 +670,56 @@
       const el=node('div','customer-payment-field');
       el.append(node('span','',label),node('strong','',value));return el;
     }
+
+    async function startPayment(v,method){
+      if(!valid()||loading||submitting||paymentWriteBusy||!v.onlineAvailable||needsReview()||!money(v.payableKopecks)||v.payableKopecks==='0'||
+        v.business||v.orderStatus!=='Ожидает оплаты'||!['sbp','bank_card'].includes(method)||
+        v.payment&&(v.payment.method!==method||!['reserved','pending'].includes(v.payment.status)))return;
+      if(!window.confirm('Перейти к оплате '+amount(v.payableKopecks)+'?'))return;
+      if(!valid()||loading||submitting||paymentWriteBusy)return;
+      submitting=true;paymentWriteBusy=true;refreshButton.disabled=true;
+      for(const el of content.querySelectorAll('button'))el.disabled=true;
+      markReview(true);
+      message.textContent='Подготавливаем защищённую страницу оплаты…';
+      let notice='',navigating=false;
+      try{
+        const r=await fetch('/api/account/payments/create',{
+          method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+          headers:{Accept:'application/json','Content-Type':'application/json','X-Session-Marker':session},
+          body:JSON.stringify({kind,number:o.number,method,expectedAmountKopecks:v.payableKopecks}),
+          signal:AbortSignal.timeout(30000)
+        });
+        if(!valid())return;
+        if(r.status===401){markReview(false);showGate('Сессия завершена. Войдите снова.');return;}
+        const data=await r.json();if(!valid())return;
+        if(!r.ok){
+          const known={payment_amount_changed:'Стоимость изменилась. Обновите список заказов.',payment_conflict:'У заказа уже есть платёж. Проверьте его состояние.',payment_not_available:'Оплата сейчас недоступна.',payments_closed:'Онлайн-оплата пока отключена.',session_changed:'Сессия изменилась. Обновите страницу.',order_not_found:'Заказ недоступен.'};
+          if(Object.hasOwn(known,data.error)&&((r.status===409&&['payment_amount_changed','payment_conflict','payment_not_available','session_changed'].includes(data.error))||(r.status===503&&data.error==='payments_closed')||(r.status===404&&data.error==='order_not_found'))){
+            markReview(false);notice=known[data.error];
+          }else notice='Результат запроса не подтверждён. Не оплачивайте заказ повторно до проверки.';
+          return;
+        }
+        const p=data.payment;
+        if(!p||!['pending','waiting_for_capture','succeeded','canceled'].includes(p.status))throw Error();
+        if(p.status==='pending'&&typeof p.confirmationUrl==='string'){
+          const target=new URL(p.confirmationUrl);
+          if(target.protocol!=='https:'||!['yoomoney.ru','yookassa.ru'].includes(target.hostname)||target.port||target.username||target.password||target.href.length>4096)throw Error();
+          // The server has saved and verified the pending payment; resuming it does not create another one.
+          markReview(false);
+          try{sessionStorage.setItem('derzhava:payment-return-tab',kind==='calculation'?'calculations':'orders');}catch{}
+          navigating=true;location.assign(target.href);return;
+        }
+        if(p.status==='succeeded'||p.status==='canceled')markReview(false);
+        notice=p.status==='succeeded'?'Оплата подтверждена.':p.status==='canceled'?'Платёж отменён.':'Платёж проверяется. Не оплачивайте повторно.';
+      }catch{navigating=false;markReview(true);notice='Результат запроса не подтверждён. Не оплачивайте заказ повторно до проверки.';}
+      finally{
+        submitting=false;paymentWriteBusy=false;
+        if(valid()&&!navigating){await load();if(valid()&&notice)message.textContent=notice+' '+message.textContent;}
+      }
+    }
     function render(v){
       const p=v.payment;
+      if(p&&['pending','succeeded'].includes(p.status))markReview(false);
       let state=p?states[p.status]:v.orderStatus==='Отменён'?'Заказ отменён':'Не оплачено';
       if(p?.status==='succeeded'&&p.refundedKopecks!=='0')state=p.refundedKopecks===p.amountKopecks?'Возвращено':'Частичный возврат';
       heading.textContent='Оплата · '+state;
@@ -692,19 +745,19 @@
       if(!v.business&&v.orderStatus==='Ожидает оплаты'&&v.payableKopecks!==null){
         const methodsBox=node('div','customer-payment-methods');
         for(const method of p?[p.method]:['sbp','bank_card']){
-          const label=method==='sbp'?'Оплатить через СБП':'Оплатить банковской картой';
+          const label=p?'Продолжить оплату · '+methods[method]:method==='sbp'?'Оплатить через СБП':'Оплатить банковской картой';
           const button=node('button',method==='sbp'?'customer-payment-primary':'customer-payment-secondary',label);
           button.type='button';
-          // Write integration and controlled activation follow in a separate release.
-          button.disabled=true;methodsBox.append(button);
+          button.disabled=!v.onlineAvailable||needsReview();
+          button.addEventListener('click',()=>startPayment(v,method));methodsBox.append(button);
         }
         content.append(methodsBox);
       }
       if(!p)content.append(contact('Для согласования условий доставки и выставления счёта свяжитесь с менеджером.'));
-      message.textContent=v.business?'Для этого заказа предусмотрена оплата по счёту.':v.orderStatus==='Подтверждён'||v.payableKopecks===null?'Оплата станет доступна после согласования заказа.':v.onlineAvailable?'Подключение онлайн-оплаты ещё не завершено.':'Онлайн-оплата пока недоступна.';
+      message.textContent=v.business?'Для этого заказа предусмотрена оплата по счёту.':v.orderStatus==='Подтверждён'||v.payableKopecks===null?'Оплата станет доступна после согласования заказа.':needsReview()?'Требуется проверка предыдущего запроса. Свяжитесь с менеджером, если состояние не меняется.':v.onlineAvailable?'Выберите удобный способ оплаты.':'Онлайн-оплата пока недоступна.';
     }
     async function load(){
-      if(loading||!panel.isConnected)return;
+      if(loading||submitting||!panel.isConnected)return;
       if(!valid()){message.textContent='Обновите страницу для проверки оплаты.';return;}
       loading=true;const id=++attempt;refreshButton.disabled=true;content.replaceChildren();
       heading.textContent='Оплата';message.textContent='Проверяем состояние оплаты…';
