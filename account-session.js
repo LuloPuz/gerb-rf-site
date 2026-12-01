@@ -8,7 +8,12 @@
   const guest = find('[data-guest-receipt]');
   const guestCard = find('[data-guest-receipt-card]');
   function clearGuest(){
-    if(guest&&guestCard){guest.hidden=true;guestCard.replaceChildren();}
+    if(guest&&guestCard){
+      guest.hidden=true;guestCard.replaceChildren();
+      guest.querySelector('[data-guest-number]').textContent='';
+      guest.querySelector('[data-guest-status]').textContent='';
+      guest.querySelector('.receipt-details').open=false;
+    }
   }
   async function loadGuest(current){
     if(!guest||!guestCard)return;
@@ -28,7 +33,13 @@
       }else if(validCalculation(o)){
         card=renderCalculation(o);
       }else throw Error();
-      guestCard.replaceChildren(card);guest.hidden=false;
+      guestCard.replaceChildren(card);
+      guest.querySelector('#guest-receipt-title').textContent=o.kind==='order'?'Спасибо за заказ!':'Спасибо за заявку!';
+      guest.querySelector('[data-guest-number]').textContent=o.kind==='order'?'ДРЖ-'+o.number:'№ '+o.number;
+      guest.querySelector('[data-guest-status]').textContent=o.status;
+      find('[data-login-title]').textContent='Отслеживайте свой заказ';
+      find('[data-login-description]').textContent='Войдите по электронной почте, указанной при оформлении. Мы отправим одноразовый код для входа в личный кабинет.';
+      guest.hidden=false;
     }catch{
       if(current===generation&&!gate.hidden&&dashboard.hidden&&!adminIntent){
         status('Не удалось проверить последнюю заявку. Можно войти по почте или обновить страницу.');

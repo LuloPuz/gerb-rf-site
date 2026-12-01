@@ -134,6 +134,59 @@
 [data-server-account] .account-login-card .account-login-legal{padding:13px 11px}
 }
 </style>
+<style>
+/* A verified guest receipt has its own focused, responsive confirmation layout. */
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden])){max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,410px);gap:24px;align-items:start;padding:22px 0 56px}
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden]))>.account-auth-copy{display:none!important}
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden]))>.account-login-card{max-width:none;align-self:start;padding:28px}
+[data-server-account] .account-receipt-confirmation{box-sizing:border-box;min-width:0;background:#fff;border:1px solid #ded8ce;border-radius:20px;padding:28px;box-shadow:0 12px 36px rgba(12,29,46,.045);color:#10273c}
+[data-server-account] .receipt-success-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e8f2ea;color:#2d6847;margin:0 0 15px}
+[data-server-account] .receipt-success-icon svg{width:26px;height:26px}
+[data-server-account] .account-receipt-confirmation>.eyebrow{font:700 11px/1.5 Manrope,Arial,sans-serif;letter-spacing:.1em;color:#35684b;margin:0 0 7px}
+[data-server-account] .account-receipt-confirmation h1{font:400 clamp(29px,3vw,40px)/1.15 "PT Serif",Georgia,serif;letter-spacing:-.025em;margin:0 0 10px;color:#10273c}
+[data-server-account] .receipt-intro{font:400 14px/1.65 Manrope,Arial,sans-serif;color:#526373;margin:0}
+[data-server-account] .receipt-reference{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#f8f6f1;border:1px solid #e8e2d7;border-radius:12px;padding:15px;margin:20px 0}
+[data-server-account] .receipt-reference>div{display:grid;gap:4px;min-width:0}
+[data-server-account] .receipt-reference span{font:500 12px/1.4 Manrope,Arial,sans-serif;color:#526373}
+[data-server-account] .receipt-reference strong{font:700 16px/1.45 Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+[data-server-account] .receipt-next-step{border-left:3px solid #a78343;padding:2px 0 2px 13px;margin:0 0 20px}
+[data-server-account] .receipt-next-step strong{font:700 15px/1.4 Manrope,Arial,sans-serif}
+[data-server-account] .receipt-next-step p{font:400 14px/1.6 Manrope,Arial,sans-serif;color:#526373;margin:6px 0 0}
+[data-server-account] .receipt-details{border:1px solid #e3ded4;border-radius:11px;overflow:hidden;background:#fff}
+[data-server-account] .receipt-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;cursor:pointer;list-style:none;font:650 14px/1.4 Manrope,Arial,sans-serif}
+[data-server-account] .receipt-details>summary::-webkit-details-marker{display:none}
+[data-server-account] .receipt-details>summary span{width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-right:4px}
+[data-server-account] .receipt-details[open]>summary span{transform:rotate(225deg)}
+[data-server-account] .receipt-details[open]>summary{border-bottom:1px solid #e3ded4}
+[data-server-account] .receipt-details>summary:focus-visible{outline:2px solid #98743d;outline-offset:-3px}
+[data-server-account] .receipt-details [data-guest-receipt-card]{padding:14px}
+[data-server-account] .receipt-details .server-order-card{margin:0;padding:0;border:0;background:#fff}
+[data-server-account] .receipt-details .server-order-head h3{font-size:16px}
+[data-server-account] .receipt-details .order-progress{background:#f5f6f7;border:1px solid #e5e9ec}
+[data-server-account] .receipt-details .order-progress-track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+[data-server-account] .receipt-details .order-progress-track li:nth-child(3)::after{display:none}
+[data-server-account] .receipt-details .server-order-meta{color:#526373}
+[data-server-account] .receipt-details .customer-order-finance{background:#f8f6f1;border-color:#e3ded4}
+[data-server-account] .receipt-details .customer-finance-total{border-top:1px solid #e3ded4}
+[data-server-account] .receipt-details .order-customer-actions .account-signout{min-height:44px;white-space:normal;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+[data-server-account] .receipt-back-link{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font:650 14px/1.5 Manrope,Arial,sans-serif;text-decoration:none;color:#34495b}
+[data-server-account] .receipt-back-link:hover{text-decoration:underline}
+@media(max-width:850px){
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden])){grid-template-columns:minmax(0,1fr);max-width:540px;gap:16px;padding:16px 0 38px}
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden]))>.account-receipt-confirmation{grid-row:1;padding:20px}
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden]))>.account-login-card{grid-row:2;padding:22px 20px}
+[data-server-account] .receipt-reference{margin:14px 0;padding:12px}
+[data-server-account] .receipt-next-step{margin-bottom:14px}
+}
+@media(max-width:420px){
+[data-server-account] .account-auth-shell:has(>[data-guest-receipt]:not([hidden]))>.account-receipt-confirmation{padding:17px}
+[data-server-account] .receipt-success-icon{width:36px;height:36px;margin-bottom:9px}
+[data-server-account] .receipt-success-icon svg{width:22px;height:22px}
+[data-server-account] .receipt-reference strong{font-size:14px}
+[data-server-account] .receipt-details .server-order-head{flex-wrap:wrap}
+[data-server-account] .receipt-details .customer-finance-row{flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
@@ -150,18 +203,26 @@
     <p class="shop-preview-notice" data-intake-notice role="status">Проверяем доступность оформления заказа…</p>
     <p class="account-panel-lead" data-session-message role="status">Проверяем авторизацию…</p>
     <noscript><p>Для проверки защищённой сессии необходимо включить JavaScript.</p></noscript>
-    <section class="account-dashboard" data-guest-receipt hidden aria-label="Последняя заявка">
-      <div class="account-dashboard-head">
-        <div>
-          <p class="eyebrow">Личный кабинет</p>
-          <h1>Ваша заявка</h1>
-          <p class="account-dashboard-login-state">Заявка принята. Менеджер свяжется с вами.</p>
-        </div>
-      </div>
-      <div data-guest-receipt-card></div>
-      <p class="account-panel-lead">Войдите по электронной почте, чтобы сохранить доступ к заявкам и просматривать историю с любого устройства.</p>
-    </section>
     <section class="account-auth-shell" data-server-gate hidden>
+      <section class="account-receipt-confirmation" data-guest-receipt hidden aria-labelledby="guest-receipt-title">
+        <div class="receipt-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div>
+        <p class="eyebrow">Заявка оформлена</p>
+        <h1 id="guest-receipt-title">Спасибо за заказ!</h1>
+        <p class="receipt-intro">Ваша заявка принята. Менеджер свяжется с вами для согласования стоимости, сроков и доставки.</p>
+        <div class="receipt-reference">
+          <div><span>Номер заявки</span><strong data-guest-number></strong></div>
+          <div><span>Статус</span><strong data-guest-status></strong></div>
+        </div>
+        <div class="receipt-next-step">
+          <strong>Как отслеживать заказ?</strong>
+          <p>Войдите в личный кабинет по электронной почте, которую указали при оформлении. Там будут доступны этапы изготовления, согласованная стоимость, оплата и информация о доставке.</p>
+        </div>
+        <details class="receipt-details">
+          <summary>Подробности заявки <span aria-hidden="true"></span></summary>
+          <div data-guest-receipt-card></div>
+        </details>
+        <a class="receipt-back-link" href="catalog.html">Продолжить покупки <span aria-hidden="true">→</span></a>
+      </section>
       <div class="account-auth-copy">
         <p class="eyebrow">Личный кабинет</p>
         <h1>Ваши заказы<br>в одном месте</h1>
@@ -313,6 +374,6 @@
   <img data-order-photo-large alt="">
 </dialog>
 <script src="script.js?v=20261128-cutover1"></script><script src="shop.js?v=20261129-intake1" data-shop-runtime="true"></script>
-<script src="account-session.js?v=20261201-payment4" defer></script>
+<script src="account-session.js?v=20261201-receipt1" defer></script>
 <script src="phone-input.js?v=20261128-phone1"></script>
 </body></html>
