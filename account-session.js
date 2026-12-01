@@ -7,16 +7,18 @@
   const dashboard = find('[data-server-dashboard]');
   const guest = find('[data-guest-receipt]');
   const guestCard = find('[data-guest-receipt-card]');
+  const guestDetails = find('[data-guest-details]');
   function clearGuest(){
     if(guest&&guestCard){
       guest.hidden=true;guestCard.replaceChildren();
       guest.querySelector('[data-guest-number]').textContent='';
       guest.querySelector('[data-guest-status]').textContent='';
-      guest.querySelector('.receipt-details').open=false;
+      if(guestDetails)guestDetails.hidden=true;
+      syncGuestConsent();
     }
   }
   async function loadGuest(current){
-    if(!guest||!guestCard)return;
+    if(!guest||!guestCard||!guestDetails)return;
     try{
       const response=await fetch('/api/account/receipt',{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
       if(current!==generation||gate.hidden||!dashboard.hidden||adminIntent)return;
@@ -34,12 +36,15 @@
         card=renderCalculation(o);
       }else throw Error();
       guestCard.replaceChildren(card);
-      guest.querySelector('#guest-receipt-title').textContent=o.kind==='order'?'Спасибо за заказ!':'Спасибо за заявку!';
+      guest.querySelector('#guest-receipt-title').textContent=o.kind==='order'?'Заказ оформлен':'Заявка оформлена';
+      guest.querySelector('[data-guest-intro]').textContent=['Новая заявка','На расчёте'].includes(o.status)?'Менеджер свяжется с вами для согласования заказа.':'Актуальный статус вашей заявки указан рядом с номером.';
+      guestDetails.querySelector('#guest-details-title').textContent=o.kind==='order'?'Детали заказа':'Детали заявки';
       guest.querySelector('[data-guest-number]').textContent=o.kind==='order'?'ДРЖ-'+o.number:'№ '+o.number;
       guest.querySelector('[data-guest-status]').textContent=o.status;
-      find('[data-login-title]').textContent='Отслеживайте свой заказ';
-      find('[data-login-description]').textContent='Войдите по электронной почте, указанной при оформлении. Мы отправим одноразовый код для входа в личный кабинет.';
-      guest.hidden=false;
+      find('[data-login-title]').textContent=o.kind==='order'?'Войдите, чтобы отслеживать заказ':'Войдите, чтобы отслеживать заявку';
+      find('[data-login-description]').textContent='Введите почту, которую указали при оформлении. На неё придёт код для входа.';
+      guest.hidden=false;guestDetails.hidden=false;
+      emailControls();
     }catch{
       if(current===generation&&!gate.hidden&&dashboard.hidden&&!adminIntent){
         status('Не удалось проверить последнюю заявку. Можно войти по почте или обновить страницу.');
@@ -69,6 +74,14 @@
   const emailResend=emailForm?.querySelector('[data-email-resend]');
   const emailChange=emailForm?.querySelector('[data-email-change]');
   const emailMessage=emailForm?.querySelector('[data-email-message]');
+  const loginLegal=find('.account-login-legal');
+  const loginLegalHome=loginLegal?.parentElement;
+  function syncGuestConsent(){
+    if(!loginLegal||!loginLegalHome||!emailForm||!emailSubmit)return;
+    const inGuest=guest&&!guest.hidden&&!emailForm.hidden;
+    if(inGuest&&loginLegal.parentElement!==emailForm)emailForm.insertBefore(loginLegal,emailSubmit);
+    else if(!inGuest&&loginLegal.parentElement!==loginLegalHome)loginLegalHome.append(loginLegal);
+  }
   let emailGeneration=0,emailBusy=false,emailChallenge=null,emailAddress='',emailResendAt=0,emailTimer=null;
   function emailStatus(message){if(emailMessage){emailMessage.textContent=message;emailMessage.hidden=!message;}}
   function emailControls(){
@@ -79,7 +92,9 @@
     emailCode.disabled=!emailChallenge||emailBusy;
     emailCode.required=!!emailChallenge;
     emailSubmit.disabled=emailBusy;
-    emailSubmit.textContent=emailChallenge?'Войти':'Получить код';
+    const inGuest=guest&&!guest.hidden;
+    emailSubmit.textContent=emailChallenge?(inGuest?'Войти в личный кабинет':'Войти'):(inGuest?'Получить код для входа':'Получить код');
+    syncGuestConsent();
     emailResend.hidden=!emailChallenge;
     emailResend.disabled=emailBusy||remaining>0;
     emailResend.textContent=remaining?'Отправить снова через '+remaining+' с':'Отправить код ещё раз';
