@@ -157,7 +157,7 @@ async function changeRelease(data,button){
 
 async function changeStatus(o,next,button,selectControl){
  if(mutationBusy||!marker||dashboard.hidden||tab!=='orders'||!transitions[o.status]?.includes(next))return;
- if(!window.confirm('Изменить статус заказа ДРЖ-'+o.number+' на «'+next+'»?'))return;
+ if(!window.confirm('Изменить статус заказа № '+String(o.number).padStart(6,'0')+' на «'+next+'»?'))return;
  const current=generation,session=marker;mutationBusy=true;button.disabled=true;selectControl.disabled=true;
  try{
   const r=await fetch('/api/admin/orders/status',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
@@ -289,7 +289,7 @@ function paymentPanel(o,kind='orders'){
    const copy=button('Скопировать сумму и назначение');
    copy.addEventListener('click',async()=>{
     if(!canAct())return;
-    const ref=kind==='calculations'?'Расчётный заказ № '+o.number:'Заказ ДРЖ-'+o.number;
+    const ref=kind==='calculations'?'Расчётный заказ № '+o.number:'Заказ № '+String(o.number).padStart(6,'0');
     const text=[ref,'Товары: '+amount(v.goodsKopecks),'Доставка: '+amount(v.deliveryKopecks),'К оплате (100% предоплата): '+amount(v.payableKopecks),'Назначение: Предоплата за товар, '+ref].join('\n');
     try{await navigator.clipboard.writeText(text);if(valid())feedback.textContent='Сумма и назначение скопированы.';}catch{if(valid())feedback.textContent='Не удалось скопировать. Сумму можно переписать вручную.';}
    });
@@ -481,12 +481,12 @@ function paymentPanel(o,kind='orders'){
 
 function renderOrders(){
  const q=$('[data-order-search]').value.trim().toLowerCase(),status=$('[data-order-filter]').value;
- const list=orders.filter(o=>(!status||o.status===status)&&(!q||[o.number,'ДРЖ-'+o.number,o.customer?.name,o.customer?.phone,o.customer?.email,o.customer?.organization,...(o.items||[]).map(i=>i.sku)].join(' ').toLowerCase().includes(q)));
+ const list=orders.filter(o=>(!status||o.status===status)&&(!q||[o.number,String(o.number).padStart(6,'0'),'№ '+String(o.number).padStart(6,'0'),'ДРЖ-'+o.number,o.customer?.name,o.customer?.phone,o.customer?.email,o.customer?.organization,...(o.items||[]).map(i=>i.sku)].join(' ').toLowerCase().includes(q)));
  const target=$('[data-orders]');target.replaceChildren();
  if(!list.length){target.append(node('p',orders.length?'Среди загруженных заказов ничего не найдено.':'Заказов пока нет.','sa-empty'));return;}
  for(const o of list){
   const card=node('article',undefined,'sa-order'),head=node('div',undefined,'sa-order-head'),title=node('div');
-  title.append(node('h2','ДРЖ-'+o.number),node('p',date(o.createdAt),'sa-note'));
+  title.append(node('h2','Заказ № '+String(o.number).padStart(6,'0')),node('p',date(o.createdAt),'sa-note'));
   head.append(title,node('span',o.status,'sa-pill'),node('strong',headlineFinance(o)));card.append(head);
   const details=node('details');details.append(node('summary','Подробнее о заказе'));
   const contact=node('div',undefined,'sa-details');

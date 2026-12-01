@@ -39,10 +39,11 @@
       guest.querySelector('#guest-receipt-title').textContent=o.kind==='order'?'Заказ оформлен':'Заявка оформлена';
       guest.querySelector('[data-guest-intro]').textContent=['Новая заявка','На расчёте'].includes(o.status)?'Менеджер свяжется с вами для согласования заказа.':'Актуальный статус вашей заявки указан рядом с номером.';
       guestDetails.querySelector('#guest-details-title').textContent=o.kind==='order'?'Детали заказа':'Детали заявки';
-      guest.querySelector('[data-guest-number]').textContent=o.kind==='order'?'ДРЖ-'+o.number:'№ '+o.number;
+      guest.querySelector('[data-guest-number-label]').textContent=o.kind==='order'?'Номер заказа':'Номер заявки';
+      guest.querySelector('[data-guest-number]').textContent=o.kind==='order'?'№ '+String(o.number).padStart(6,'0'):'№ '+o.number;
       guest.querySelector('[data-guest-status]').textContent=o.status;
-      find('[data-login-title]').textContent=o.kind==='order'?'Войдите, чтобы отслеживать заказ':'Войдите, чтобы отслеживать заявку';
-      find('[data-login-description]').textContent='Введите почту, которую указали при оформлении. На неё придёт код для входа.';
+      find('[data-login-title]').textContent=o.kind==='order'?'Войдите для отслеживания заказа':'Войдите для отслеживания заявки';
+      find('[data-login-description]').textContent='Введите email из заказа и получите код для входа.';
       guest.hidden=false;guestDetails.hidden=false;
       emailControls();
     }catch{
@@ -860,7 +861,7 @@
   }
   function renderOrder(o,authenticated=false){
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
-    info.append(node('h3','','Заказ ДРЖ-'+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
+    info.append(node('h3','','Заказ № '+String(o.number).padStart(6,'0')),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
     const badge=node('span','server-order-status',o.status);badge.dataset.stage=String(orderStages.indexOf(o.status));head.append(info,badge);card.append(head,orderProgress(o));
     const showItemPrices=o.items.length>1&&o.goods===o.total;
     o.items.forEach(i=>{
@@ -878,7 +879,7 @@
     if(authenticated)card.append(renderCustomerPayment(o,'order'));
     const actions=node('div','order-customer-actions'),copy=node('button','account-signout','Копировать номер'),contact=node('a','account-signout','Связаться по заказу');copy.type='button';
     const feedback=node('span','server-order-meta','');feedback.setAttribute('role','status');
-    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('ДРЖ-'+o.number);feedback.textContent='Номер скопирован';}catch{feedback.textContent='Номер: ДРЖ-'+o.number;}});
+    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(String(o.number).padStart(6,'0'));feedback.textContent='Номер скопирован';}catch{feedback.textContent='Номер: '+String(o.number).padStart(6,'0');}});
     contact.href='payment-delivery.html#contacts';actions.append(copy,contact,feedback);card.append(actions);
     return card;
   }

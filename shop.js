@@ -410,7 +410,7 @@
         const warning=cleared?'':'<p>Корзина не очищена. Не отправляйте этот заказ повторно.</p>';
         const link='<a class="button button-gold" href="account.html">Перейти в личный кабинет</a>';
         if(cleared)document.querySelector('[data-cart-page]').classList.add('order-completed');
-        success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заявка ДРЖ-'+esc(result.number)+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="catalog.html">Продолжить покупки</a></div>';
+        success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заказ № '+esc(String(result.number).padStart(6,'0'))+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="catalog.html">Продолжить покупки</a></div>';
         if(cleared){location.assign('/account.html');return;}
         requestAnimationFrame(()=>scrollCartSection(success));
       }catch(error){status(error?.message?.startsWith('Результат предыдущей')?error.message:'Не удалось подтвердить отправку. Корзина сохранена; повторите с теми же данными.');}
