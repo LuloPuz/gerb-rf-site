@@ -1,4 +1,4 @@
-import {renderProductCard} from './storefront-product.js?v=20261128-leadtime1';
+import {renderProductCard} from './storefront-product.js?v=20261202-article1';
 import {productKeys} from './dynamic-search.js?v=20261128-search1';
 import {fetchProducts,renderCard} from './storefront-cards.js?v=20261128-previews1';
 import {adminPreview,previewProduct,previewProducts,adminPhoto,addPreviewNotice} from './storefront-private-preview.js?v=20261128-private2';

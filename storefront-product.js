@@ -21,7 +21,7 @@ export function renderProductCard(p,{target,makePhoto,preview=false,bindPurchase
   gallery.append(thumbs);
  }
  const info=node('div',undefined,'final-product-info');
- info.append(node('p',p.eyebrow||categories[p.category],'eyebrow'),node('h1',p.productTitle||p.title),node('p',p.productFinish||p.finish,'final-finish'),node('p','Артикул: '+p.sku,'product-article'));
+ info.append(node('p',p.eyebrow||categories[p.category],'eyebrow'),node('h1',p.productTitle||p.title),node('p',p.productFinish||p.finish,'final-finish'),node('p','Арт. '+p.sku,'product-article'));
  const sizes=[...p.variants];let selectedVariant=sizes[0];
  const price=node('div',money(sizes[0].price),'final-price'),priceGroup=node('div',undefined,'ds-promo-product-price'),old=node('s',undefined,'ds-old-price'),badge=node('span',undefined,'ds-discount-badge'),options=node('div',undefined,'size-options');
  function showPrice(v){price.textContent=money(v.price);const sale=Number.isSafeInteger(v.oldPrice)&&v.oldPrice>v.price;old.hidden=badge.hidden=!sale;if(sale){old.textContent=money(v.oldPrice);const pct=Math.floor((v.oldPrice-v.price)*100/v.oldPrice);badge.textContent=pct>0?'−'+pct+'%':'Акция';}priceGroup.classList.toggle('ds-has-promo',sale);}
