@@ -215,7 +215,19 @@
   let orderGeneration=0, ordersBusy=false, ordersLoaded=false, nextBefore=null;
   let completing = false;
   let selectedTab = 'orders';
-  try{const paymentTab=sessionStorage.getItem('derzhava:payment-return-tab');sessionStorage.removeItem('derzhava:payment-return-tab');if(['orders','calculations'].includes(paymentTab))selectedTab=paymentTab;}catch{}
+  let paymentReturnTarget=null;
+  try{
+    const target=JSON.parse(sessionStorage.getItem('derzhava:payment-return-target')||'null');
+    if(target&&['order','calculation'].includes(target.kind)&&typeof target.number==='string'&&/^[1-9][0-9]{0,18}$/.test(target.number)&&BigInt(target.number)<=9223372036854775807n){
+      paymentReturnTarget={kind:target.kind,number:target.number};
+      selectedTab=target.kind==='calculation'?'calculations':'orders';
+    }else{
+      sessionStorage.removeItem('derzhava:payment-return-target');
+      const paymentTab=sessionStorage.getItem('derzhava:payment-return-tab');
+      if(['orders','calculations'].includes(paymentTab))selectedTab=paymentTab;
+    }
+    sessionStorage.removeItem('derzhava:payment-return-tab');
+  }catch{}
   let profileRequest = 0, profileBusy = false, profileLoaded = false, dirty = false;
   const canonical = location.origin === 'https://gerbrf.ru';
   let generation = 0, loggingOut = false, pending = false;
@@ -649,6 +661,7 @@
     const refreshButton=node('button','customer-payment-refresh','Обновить статус оплаты');refreshButton.type='button';
     body.append(content,message,refreshButton);panel.append(heading,body);
     const current=generation,session=paymentSessionMarker;
+    const fromReturn=paymentReturnTarget?.kind===kind&&paymentReturnTarget.number===o.number;
     let loading=false,attempt=0,submitting=false;
     const reviewKey='derzhava:payment-review:'+kind+':'+o.number;
     const needsReview=()=>{try{return paymentReview.has(reviewKey)||sessionStorage.getItem(reviewKey)==='1';}catch{return paymentReview.has(reviewKey);}};
@@ -706,7 +719,7 @@
           if(target.protocol!=='https:'||!['yoomoney.ru','yookassa.ru'].includes(target.hostname)||target.port||target.username||target.password||target.href.length>4096)throw Error();
           // The server has saved and verified the pending payment; resuming it does not create another one.
           markReview(false);
-          try{sessionStorage.setItem('derzhava:payment-return-tab',kind==='calculation'?'calculations':'orders');}catch{}
+          try{sessionStorage.setItem('derzhava:payment-return-target',JSON.stringify({kind,number:o.number}));}catch{}
           navigating=true;location.assign(target.href);return;
         }
         if(p.status==='succeeded'||p.status==='canceled')markReview(false);
@@ -730,7 +743,7 @@
       if(p?.status==='succeeded'){
         if(p.refundedKopecks!=='0')content.append(node('p','server-order-meta','Возвращено: '+amount(p.refundedKopecks)));
         if(p.refundUnresolved)content.append(node('p','server-order-meta','Состояние возврата уточняется.'));
-        message.textContent='Состояние оплаты обновлено.';return;
+        message.textContent=p.refundUnresolved?'Состояние возврата уточняется.':p.refundedKopecks!=='0'?'Состояние возврата подтверждено сервером.':'Оплата подтверждена.';return;
       }
       if(p?.method==='bank_transfer'){
         content.append(contact('Счёт и условия доставки согласовываются с менеджером. Если вы уже оплатили счёт, дождитесь подтверждения поступления денег.'));
@@ -754,7 +767,7 @@
         content.append(methodsBox);
       }
       if(!p)content.append(contact('Для согласования условий доставки и выставления счёта свяжитесь с менеджером.'));
-      message.textContent=v.business?'Для этого заказа предусмотрена оплата по счёту.':v.orderStatus==='Подтверждён'||v.payableKopecks===null?'Оплата станет доступна после согласования заказа.':needsReview()?'Требуется проверка предыдущего запроса. Свяжитесь с менеджером, если состояние не меняется.':v.onlineAvailable?'Выберите удобный способ оплаты.':'Онлайн-оплата пока недоступна.';
+      message.textContent=v.business?'Для этого заказа предусмотрена оплата по счёту.':v.orderStatus==='Подтверждён'||v.payableKopecks===null?'Оплата станет доступна после согласования заказа.':needsReview()?'Требуется проверка предыдущего запроса. Свяжитесь с менеджером, если состояние не меняется.':fromReturn&&p?.status==='pending'?'Оплата ещё не подтверждена. Если деньги уже списаны, не платите повторно; обновите статус чуть позже.':fromReturn&&!p?'Активного платежа нет. Если деньги списаны, свяжитесь с менеджером.':v.onlineAvailable?'Выберите удобный способ оплаты.':'Онлайн-оплата пока недоступна.';
     }
     async function load(){
       if(loading||submitting||!panel.isConnected)return;
@@ -784,6 +797,16 @@
     panel.addEventListener('toggle',()=>{if(panel.open)load();});
     refreshButton.addEventListener('click',load);
     return panel;
+  }
+  // A return target is only a navigation hint. It never authorizes or confirms payment.
+  function openReturnedPayment(card,kind,number){
+    if(paymentReturnTarget?.kind!==kind||paymentReturnTarget.number!==number||!paymentSessionMarker||dashboard.hidden||loggingOut)return;
+    const panel=card.querySelector('.customer-payment-panel');
+    if(!panel||!panel.isConnected)return;
+    panel.open=true;
+    paymentReturnTarget=null;
+    try{sessionStorage.removeItem('derzhava:payment-return-target');}catch{}
+    requestAnimationFrame(()=>{if(panel.isConnected&&!dashboard.hidden&&!panel.closest('[hidden]'))panel.scrollIntoView({block:'nearest'});});
   }
   function validOrder(o){
     return o&&typeof o.number==='string'&&/^[1-9]\d*$/.test(o.number)&&typeof o.status==='string'&&
@@ -849,7 +872,7 @@
       if(data.authenticated!==true||!Array.isArray(data.orders)||data.orders.length>20||
          !data.orders.every(validOrder)||!(data.nextBefore===null||typeof data.nextBefore==='string'&&/^[1-9]\d*$/.test(data.nextBefore)))throw Error();
       if(!more)ordersList.replaceChildren();
-      data.orders.forEach(o=>ordersList.append(renderOrder(o,true)));
+      data.orders.forEach(o=>{const card=renderOrder(o,true);ordersList.append(card);openReturnedPayment(card,'order',o.number);});
       nextBefore=data.nextBefore;ordersLoaded=true;
       ordersMore.hidden=!nextBefore;
       ordersStatus.textContent=ordersList.children.length?'':'У вас пока нет заказов. Выберите товар в каталоге.';
@@ -904,7 +927,7 @@
       if(data.authenticated!==true||!Array.isArray(data.calculations)||data.calculations.length>20||!data.calculations.every(validCalculation)||
          !(data.nextBefore===null||(typeof data.nextBefore==='string'&&/^[1-9]\d*$/.test(data.nextBefore))))throw Error();
       if(!more)calculationsList.replaceChildren();
-      data.calculations.forEach(q=>calculationsList.append(renderCalculation(q,true)));
+      data.calculations.forEach(q=>{const card=renderCalculation(q,true);calculationsList.append(card);openReturnedPayment(card,'calculation',q.number);});
       calculationsBefore=data.nextBefore;calculationsLoaded=true;
       calculationsMore.hidden=!calculationsBefore;
       calculationsStatus.textContent=calculationsList.children.length?'':'У вас пока нет расчётных заказов.';
