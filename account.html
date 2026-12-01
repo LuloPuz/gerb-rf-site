@@ -86,6 +86,54 @@
 [data-server-account] .account-first-order{grid-row:2;margin:0;max-width:none;padding:20px 4px 0}
 }
 </style>
+<style>
+/* Sign-in polish: account gate only, no dashboard or shared header changes. */
+[data-server-account] .account-auth-shell{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(36px,6vw,88px);max-width:980px;min-height:0;margin:0 auto;padding:clamp(32px,4vw,56px) 0 clamp(44px,6vw,80px);align-items:center}
+[data-server-account] .account-auth-copy{min-width:0;max-width:420px}
+[data-server-account] .account-auth-copy>.eyebrow{font:700 12px/1.5 Manrope,Arial,sans-serif;letter-spacing:.11em;color:#876326;margin:0 0 12px}
+[data-server-account] .account-auth-copy h1{font-size:clamp(36px,3.8vw,52px);line-height:1.13;letter-spacing:-.025em;margin:0 0 16px}
+[data-server-account] .account-auth-copy>p:not(.eyebrow){font:400 15px/1.7 Manrope,Arial,sans-serif;color:#526373;max-width:390px;margin:0}
+[data-server-account] .account-auth-benefits{display:grid;gap:12px;margin:26px 0 0;padding:0;list-style:none}
+[data-server-account] .account-auth-benefits li{display:flex;align-items:center;gap:12px;font:600 14px/1.5 Manrope,Arial,sans-serif;color:#263e53}
+[data-server-account] .account-auth-benefits svg{display:block;width:20px;height:20px;flex:0 0 20px;color:#98743d}
+[data-server-account] .account-first-order{margin-top:26px;padding-top:22px;border-top:1px solid #ded8ce;max-width:390px}
+[data-server-account] .account-first-order strong{font:700 15px/1.4 Manrope,Arial,sans-serif;color:#10273c}
+[data-server-account] .account-first-order p{margin:7px 0 13px;font:400 14px/1.6 Manrope,Arial,sans-serif;color:#526373}
+[data-server-account] .account-first-order a{font:700 14px/1.5 Manrope,Arial,sans-serif;color:#122b43;text-decoration:none;display:inline-flex;gap:10px;align-items:center;min-height:28px}
+[data-server-account] .account-first-order a:hover{text-decoration:underline;text-underline-offset:4px}
+[data-server-account] .account-login-card{width:100%;max-width:440px;min-width:0;box-sizing:border-box;padding:32px;border:1px solid #ded8ce;border-radius:20px;box-shadow:0 12px 36px rgba(12,29,46,.055);background:#fff}
+[data-server-account] .account-login-card .account-login-title{text-align:left;font:700 26px/1.25 Manrope,Arial,sans-serif;margin:0 0 9px;letter-spacing:-.025em!important;color:#10273c}
+[data-server-account] .account-login-card .account-login-description{text-align:left;font:400 14px/1.65 Manrope,Arial,sans-serif;color:#526373;margin:0 0 24px}
+[data-server-account] .account-email-login{gap:14px}
+[data-server-account] .account-email-login .account-auth-field{gap:7px;margin:0;min-width:0}
+[data-server-account] .account-email-login .account-auth-field span{font:700 13px/1.5 Manrope,Arial,sans-serif;color:#263e53}
+[data-server-account] .account-email-login .account-auth-field input{height:52px;min-height:52px;width:100%;min-width:0;border:1px solid #d5d0c6;border-radius:10px;padding:0 14px;font:500 16px/1.4 Manrope,Arial,sans-serif;box-sizing:border-box;background:#fff}
+[data-server-account] .account-email-login .account-auth-field input:focus{border-color:#9c7940;box-shadow:0 0 0 3px rgba(156,121,64,.13)}
+[data-server-account] .account-email-primary{height:52px;border-radius:10px;font:700 15px/1.2 Manrope,Arial,sans-serif}
+[data-server-account] .account-email-primary:focus-visible,[data-server-account] .account-auth-shell a:focus-visible{outline:2px solid #98743d;outline-offset:3px}
+[data-server-account] .account-email-note{margin:0;font:400 13px/1.55 Manrope,Arial,sans-serif;color:#526373;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px}
+[data-server-account] .account-email-note svg{flex:0 0 15px;color:#526373}
+[data-server-account] .account-login-card .account-login-legal{margin:22px 0 0;padding:15px 14px;background:#f8f6f1;border:1px solid #e8e2d7;border-radius:11px;color:#344759}
+[data-server-account] .account-login-card .account-consent-row{grid-template-columns:20px minmax(0,1fr);gap:10px}
+[data-server-account] .account-login-card .account-consent-row label{font:500 13px/1.55 Manrope,Arial,sans-serif;color:#344759}
+[data-server-account] .account-login-card .account-legal-links{font-size:12px;line-height:1.65;padding-left:30px;column-gap:12px;row-gap:4px;margin-top:8px!important}
+[data-server-account] .account-login-card .account-legal-links a{color:#425a70}
+[data-server-account] .account-login-card .account-consent-error{margin-left:30px!important}
+@media(max-width:850px){
+[data-server-account] .account-auth-shell{grid-template-columns:minmax(0,1fr);max-width:480px;gap:20px;padding:24px 0 44px}
+[data-server-account] .account-auth-copy{display:contents}
+[data-server-account] .account-auth-copy>.eyebrow,[data-server-account] .account-auth-copy>h1,[data-server-account] .account-auth-copy>p,[data-server-account] .account-auth-benefits{display:none}
+[data-server-account] .account-login-card{grid-row:1;max-width:none;padding:26px 22px;border-radius:16px}
+[data-server-account] .account-first-order{grid-row:2;margin:0;max-width:none;padding:18px 4px 0}
+[data-server-account] .account-staff-access{grid-row:3;margin-top:0}
+}
+@media(max-width:420px){
+[data-server-account] .account-login-card{padding:23px 18px}
+[data-server-account] .account-login-card .account-login-title{font-size:23px}
+[data-server-account] .account-login-card .account-login-description{margin-bottom:20px}
+[data-server-account] .account-login-card .account-login-legal{padding:13px 11px}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="container header-inner" data-static-header>
@@ -116,14 +164,16 @@
     <section class="account-auth-shell" data-server-gate hidden>
       <div class="account-auth-copy">
         <p class="eyebrow">Личный кабинет</p>
-        <h1>Ваши заказы<br>под рукой</h1>
-        <p>Следите за изготовлением, доставкой и историей покупок в одном месте.</p>
-        <div class="account-auth-benefits">
-          <span>Статус заказа</span><span>История покупок</span><span>Данные доставки</span>
-        </div>
+        <h1>Ваши заказы<br>в одном месте</h1>
+        <p>Узнавайте актуальное состояние заказа, следите за изготовлением и доставкой изделий.</p>
+        <ul class="account-auth-benefits">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M9 5V3h6v2m-7 8 3 3 5-6"/></svg>Статус и этапы изготовления</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v9H3zM3 11l3-7h12l3 7M12 4v7m-3 5h6"/></svg>История заказов и покупок</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12v13H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="19" r="2" fill="#faf8f4"/><circle cx="18" cy="19" r="2" fill="#faf8f4"/></svg>Информация о доставке</li>
+        </ul>
         <div class="account-first-order">
           <strong>Ещё нет заказов?</strong>
-          <p>Личный кабинет становится доступен после оформления первого заказа.</p>
+          <p>Выберите изделие в каталоге и оформите заказ. Для входа используйте указанную при оформлении почту.</p>
           <a href="catalog.html">Перейти в каталог <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -139,7 +189,7 @@
               <button class="account-signout" type="button" data-email-resend hidden>Отправить код ещё раз</button>
               <button class="account-signout" type="button" data-email-change hidden>Изменить почту</button>
               <p class="account-panel-lead" data-email-message role="status" hidden></p>
-              <p class="account-email-note">Без пароля. Код для входа придёт на вашу почту.</p>
+              <p class="account-email-note"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Вход по одноразовому коду, без пароля</p>
             </form>
             <form action="/api/auth/yandex/start" method="post" id="server-yandex-login" data-server-login hidden>
               <button class="account-provider-yandex" type="submit" disabled aria-label="Войти с Яндекс ID"><img src="yandex-id-login-l.svg" width="260" height="56" alt="" aria-hidden="true"></button>
