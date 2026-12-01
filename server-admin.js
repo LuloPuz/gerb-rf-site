@@ -243,7 +243,7 @@ function paymentPanel(o,kind='orders'){
  const actions=node('div',undefined,'sa-payment-actions');actions.append(refresh);
  body.append(result,feedback,actions);panel.append(summary,body);
  const current=generation,session=marker,apiKind=kind==='calculations'?'calculation':'order';
- let loading=false,attempt=0,writing=false;
+ let loading=false,attempt=0,writing=false,refundReviewRequired=false;
  const valid=()=>current===generation&&session===marker&&!!session&&!dashboard.hidden&&tab===kind&&panel.isConnected;
  const kopecks=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,11})$/.test(v)&&BigInt(v)<=110000000000n;
  const amount=v=>kopecks(v)?decimalMoney(Number(v)/100):'Уточняется';
@@ -349,6 +349,84 @@ function paymentPanel(o,kind='orders'){
    wrap.append(confirm,release);result.append(wrap,editor);
   }else if(wrap.childNodes.length)result.append(wrap);
  }
+
+ function renderRefundActions(v){
+  const p=v.payment;if(!p||p.status!=='succeeded')return;
+  const section=node('section',undefined,'sa-refund-section');
+  section.append(node('h4','Возвраты'));
+  const labels={reserved:'Подготовлен',unknown:'Требуется сверка',pending:'В обработке',succeeded:'Выполнен',canceled:'Отменён'};
+  if(p.recentRefunds.length){
+   const list=node('div',undefined,'sa-refund-list');
+   for(const r of p.recentRefunds){
+    if(!r||!kopecks(r.amountKopecks)||!Object.hasOwn(labels,r.status)||typeof r.reason!=='string')throw Error('Invalid refund');
+    const item=node('div',undefined,'sa-refund-item'),head=node('div',undefined,'sa-refund-head');
+    head.append(node('strong',amount(r.amountKopecks)),node('span',labels[r.status]));
+    item.append(head,node('p',date(r.createdAt)+' · '+r.reason,'sa-note'));
+    if(r.receiptRegistration)item.append(node('p','Чек: '+(receipts[r.receiptRegistration]||'Требуется проверка'),'sa-note'));
+    list.append(item);
+   }
+   section.append(list);
+   if(p.refundCount>p.recentRefunds.length)section.append(node('p','Показаны последние '+p.recentRefunds.length+' из '+p.refundCount+' возвратов.','sa-note'));
+  }else section.append(node('p','Возвратов нет.','sa-note'));
+  let explanation='';
+  if(p.method==='bank_transfer')explanation='Возврат банковского перевода оформляется вручную через банк. Согласуйте его с бухгалтерией; не отменяйте подтверждённое поступление.';
+  else if(p.refundUnresolved)explanation='Предыдущий возврат или чек требует сверки. Новый возврат недоступен.';
+  else if(p.remainingKopecks==='0')explanation='Вся сумма уже возвращена.';
+  else if(p.refundedKopecks!=='0'||p.remainingKopecks!==p.amountKopecks)explanation='Частичный возврат требует отдельной проверки.';
+  else if(!['Ожидает оплаты','В производстве'].includes(v.orderStatus)||p.handoverAt!==null||p.settlementStatus!==null)explanation='Возврат после передачи товара оформляется отдельно.';
+  else if(p.receiptRegistration!=='succeeded')explanation='Сначала необходимо проверить регистрацию чека предоплаты.';
+  if(explanation){section.append(node('p',explanation,'sa-note'));result.append(section);return;}
+  const open=button('Оформить возврат'),editor=node('div',undefined,'sa-bank-editor');editor.hidden=true;
+  const allowed=v.refundEnabled===true;
+  open.disabled=!allowed;
+  if(!allowed)section.append(node('p','Перечисление возвратов пока отключено.','sa-note'));
+  const row=node('div',undefined,'sa-bank-actions');row.append(open);section.append(row,editor);
+  open.addEventListener('click',()=>{
+   if(!allowed||!canAct())return;
+   editor.replaceChildren();editor.hidden=false;
+   const form=node('form',undefined,'sa-bank-form'),reasonLabel=node('label','Причина возврата'),reason=node('textarea');
+   reason.required=true;reason.maxLength=400;reason.rows=3;reasonLabel.append(reason);
+   const check=node('input');check.type='checkbox';check.required=true;
+   const attest=node('label',undefined,'sa-bank-attest');attest.append(check,document.createTextNode('Подтверждаю полный возврат предоплаты покупателю. Товар ещё не передан.'));
+   const cancel=button('Отмена'),submit=button('Подтвердить возврат',true);submit.type='submit';cancel.onclick=()=>{editor.hidden=true;editor.replaceChildren();};
+   const buttons=node('div',undefined,'sa-bank-actions');buttons.append(cancel,submit);
+   form.append(node('p','Сумма возврата: '+amount(p.amountKopecks),'sa-refund-amount'),reasonLabel,attest,buttons);
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();if(!canAct()||!form.reportValidity()||!allowed||!reason.value.trim())return;
+    if(!window.confirm('Вернуть покупателю '+amount(p.amountKopecks)+'?'))return;
+    if(!canAct())return;
+    const payload={paymentId:p.id,approvalKey:crypto.randomUUID(),amountKopecks:p.amountKopecks,reason:reason.value.trim(),confirmed:check.checked};
+    writing=true;mutationBusy=true;refresh.disabled=true;
+    const controls=[...result.querySelectorAll('button,input,textarea')];controls.forEach(el=>el.disabled=true);
+    feedback.textContent='Проверяем платёж и оформляем возврат…';
+    let notice='',uncertain=false;
+    try{
+     const r=await fetch('/api/admin/orders/payment/refund',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json','X-Session-Marker':session},body:JSON.stringify(payload),signal:AbortSignal.timeout(90000)});
+     if(!valid())return;
+     if(r.status===401||r.status===403){deny('Доступ закрыт. Войдите заново.',true);return;}
+     const data=await r.json().catch(()=>({}));
+     if(!r.ok){
+      uncertain=r.status>=500||data.error==='refund_requires_review';
+      notice=uncertain?'Результат возврата не подтверждён. Не повторяйте операцию до сверки с ЮKassa.':data.error==='refund_disabled'?'Возвраты отключены.':'Возврат не принят. Проверьте актуальные данные.';
+     }else{
+      if(!data||typeof data.id!=='string'||!['unknown','pending','succeeded','canceled'].includes(data.status))throw Error();
+      notice=data.status==='succeeded'?'Возврат подтверждён ЮKassa.':data.status==='canceled'?'Возврат отменён ЮKassa.':'Возврат ожидает подтверждения.';
+     }
+    }catch{uncertain=true;notice='Результат возврата не подтверждён. Не повторяйте операцию до сверки с ЮKassa.';}
+    finally{
+     writing=false;mutationBusy=false;refresh.disabled=false;
+     if(valid()){
+      if(uncertain)refundReviewRequired=true;
+      result.replaceChildren();await loadPayment();
+      if(valid()&&notice)feedback.textContent=notice+' '+feedback.textContent;
+     }
+    }
+   });
+   editor.append(form);
+  });
+  if(refundReviewRequired){open.disabled=true;section.append(node('p','Требуется ручная сверка предыдущей попытки возврата.','sa-note'));}
+  result.append(section);
+ }
  async function loadPayment(){
   if(!valid()||loading||writing)return;
   loading=true;const id=++attempt;refresh.disabled=true;feedback.textContent='Проверяем оплату…';result.replaceChildren();
@@ -391,6 +469,7 @@ function paymentPanel(o,kind='orders'){
    }else{
     feedback.textContent=!v.onlineEnabled&&!v.bankReservationEnabled?'Приём новых платежей отключён.':'Данные оплаты обновлены.';
     renderBankActions(v);
+    renderRefundActions(v);
    }
   }catch{if(valid()&&id===attempt){summary.textContent='Оплата · Нет данных';result.replaceChildren();feedback.textContent='Не удалось проверить оплату. Повторите запрос.';}}
   finally{if(id===attempt){loading=false;refresh.disabled=false;}}
