@@ -628,13 +628,8 @@
   }
   function renderFinance(o,calculation=false){
     const section=node('div','customer-order-finance');
-    const changed=!calculation&&o.total!==o.goods;
-    if(changed){
-      const initial=node('div','customer-finance-row');
-      initial.append(node('span','','Первоначальная стоимость товаров'),node('span','',rub(o.total)));section.append(initial);
-    }
     const goods=node('div','customer-finance-row'),delivery=node('div','customer-finance-row'),total=node('div','server-order-total customer-finance-total');
-    goods.append(node('span','',calculation?'Стоимость изделия':changed?'Согласованная стоимость товаров':'Стоимость товаров'),node('strong','',displayMoney(o.goods)));
+    goods.append(node('span','',calculation?'Стоимость изделия':o.items.length===1?'Стоимость товара':'Стоимость товаров'),node('strong','',displayMoney(o.goods)));
     delivery.append(node('span','','Доставка'),node('strong','',displayMoney(o.deliveryPrice)));
     total.append(node('span','',o.status==='Отменён'||o.status==='Отменено'?'Итоговая стоимость':'Итого к оплате'),node('strong','',displayMoney(o.payableTotal)));
     section.append(goods,delivery,total);
@@ -676,7 +671,7 @@
       if(p?.status==='succeeded'&&p.refundedKopecks!=='0')state=p.refundedKopecks===p.amountKopecks?'Возвращено':'Частичный возврат';
       heading.textContent='Оплата · '+state;
       const fields=node('div','customer-payment-fields');
-      fields.append(field('Статус оплаты',state),field(p?.status==='succeeded'?'Сумма платежа':'К оплате',amount(v.payableKopecks)));
+      fields.append(field('Статус оплаты',state));
       if(p)fields.append(field('Способ оплаты',methods[p.method]));
       content.append(fields);
       if(p?.status==='succeeded'){
@@ -765,17 +760,17 @@
     const card=node('article','server-order-card'),head=node('div','server-order-head'),info=node('div','');
     info.append(node('h3','','Заказ ДРЖ-'+o.number),node('p','server-order-meta',new Date(o.createdAt).toLocaleDateString('ru-RU')));
     const badge=node('span','server-order-status',o.status);badge.dataset.stage=String(orderStages.indexOf(o.status));head.append(info,badge);card.append(head,orderProgress(o));
-    if(o.goods!==o.total)card.append(node('p','server-order-meta','В составе заказа указаны первоначальные цены. Согласованная стоимость приведена ниже.'));
+    const showItemPrices=o.items.length>1&&o.goods===o.total;
     o.items.forEach(i=>{
       const row=node('div','server-order-item'),details=node('div','');
-      details.append(node('strong','',i.title),node('p','server-order-meta',[i.sku?'Арт. '+i.sku:'',i.size,i.finish].filter(Boolean).join(' · ')),node('p','server-order-meta',i.quantity+' шт. × '+rub(i.price)));
+      details.append(node('strong','',i.title),node('p','server-order-meta',[i.sku?'Арт. '+i.sku:'',i.size,i.finish].filter(Boolean).join(' · ')),node('p','server-order-meta',i.quantity+' шт.'+(showItemPrices?' × '+rub(i.price):'')));
       try{
         const url=new URL(i.image,location.href);
         if(i.image&&url.origin===location.origin&&(/\.(png|jpe?g|webp)$/i.test(url.pathname)||(url.pathname==='/api/catalog/photo'&&/^[0-9a-f-]{36}$/.test(url.searchParams.get('id')||'')))){
           const img=node('img','server-order-image');if(url.pathname==='/api/catalog/photo')url.searchParams.set('width','640');img.src=url.pathname+url.search;img.alt='';img.loading='lazy';img.addEventListener('error',()=>img.remove(),{once:true});row.append(img);
         }
       }catch{}
-      row.append(details,node('strong','server-order-price',rub(i.quantity*i.price)));card.append(row);
+      row.append(details);if(showItemPrices)row.append(node('strong','server-order-price',rub(i.quantity*i.price)));card.append(row);
     });
     card.append(renderFinance(o));
     if(authenticated)card.append(renderCustomerPayment(o,'order'));
