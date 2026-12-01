@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="shop.css?v=20261125-firstauth2" data-shop-styles="true">
 <link rel="stylesheet" href="mobile.css?v=20261124-header-search3" data-mobile-styles="true">
 <style>[data-server-account] [hidden]{display:none!important}.account-login-coming{margin:18px 0 0!important}.account-signout:disabled,.account-auth-primary:disabled{opacity:.6;cursor:wait}[data-server-greeting]{overflow-wrap:anywhere}</style>
-<link rel="stylesheet" href="account-profile.css?v=20261201-payment1">
+<link rel="stylesheet" href="account-profile.css?v=20261201-dashboard2">
 <style>
 /* Account sign-in: compact, accessible consent panel, scoped to this card. */
 [data-server-account] .account-login-card .account-login-title{font-size:27px;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px}
@@ -357,8 +357,12 @@
             <button type="button" class="account-signout" data-calculations-retry hidden>Повторить загрузку</button>
           </section>
           <section class="account-panel" data-server-panel="overview" hidden>
-            <h2>Обзор</h2><p class="account-panel-lead">Вы вошли в личный кабинет. История покупок доступна в разделе «Мои заказы».</p>
-            <a class="button button-gold" href="cart.html">Открыть корзину</a>
+            <h2>Обзор</h2><p class="account-panel-lead">Управляйте заказами и данными в одном месте.</p>
+            <div class="account-overview-grid">
+              <a class="account-overview-card" href="catalog.html"><span>Каталог</span><strong>Выбрать изделие</strong><small>Гербы и государственная символика</small><span aria-hidden="true">→</span></a>
+              <a class="account-overview-card" href="offer.html"><span>Индивидуальный заказ</span><strong>Получить предложение</strong><small>Расчёт стоимости по вашим размерам</small><span aria-hidden="true">→</span></a>
+              <a class="account-overview-card" href="cart.html"><span>Покупки</span><strong>Открыть корзину</strong><small>Выбранные изделия</small><span aria-hidden="true">→</span></a>
+            </div>
           </section>
           <section class="account-panel" data-server-panel="profile" hidden>
             <h2 data-profile-title>Мои данные</h2>

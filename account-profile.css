@@ -149,3 +149,86 @@
 
 /* Customer payment summary, consistent with the existing account finance card. */
 .customer-payment-panel{margin-top:12px;border:1px solid #e3ded4;border-radius:10px;background:#fff;overflow-wrap:anywhere}.customer-payment-panel>summary{padding:12px 14px;cursor:pointer;font:650 14px/1.5 Manrope,Arial,sans-serif;color:#10273c}.customer-payment-panel>summary:focus-visible{outline:2px solid #9a793e;outline-offset:2px;border-radius:9px}.customer-payment-body{padding:0 14px 14px;display:grid;gap:12px}.customer-payment-content{display:grid;gap:12px}.customer-payment-content:empty{display:none}.customer-payment-fields{display:grid;gap:8px;padding:12px;background:#faf9f6;border-radius:8px}.customer-payment-field{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}.customer-payment-field>span{color:#53677a}.customer-payment-field>strong{text-align:right;font-variant-numeric:tabular-nums}.customer-payment-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.customer-payment-primary,.customer-payment-secondary{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #102a43;border-radius:8px;background:#102a43;color:#fff;text-align:center;text-decoration:none;font:650 13px/1.4 Manrope,Arial,sans-serif;cursor:pointer}.customer-payment-secondary{border-color:#dcd7ce;background:#fff;color:#102a43}.customer-payment-primary:disabled,.customer-payment-secondary:disabled{opacity:.5;cursor:default}.customer-payment-bank{display:grid;justify-items:start;gap:8px;padding-top:12px;border-top:1px solid #ece8df}.customer-payment-bank>strong{font-size:14px}.customer-payment-bank>p{margin:0!important}.customer-payment-refresh{justify-self:end;padding:4px 0;border:0;background:transparent;color:#53677a;font:600 12px/1.5 Manrope,Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.customer-payment-refresh:disabled{opacity:.6;cursor:wait}@media(max-width:600px){.customer-payment-methods{grid-template-columns:minmax(0,1fr)}.customer-payment-bank>a{width:100%}.customer-payment-body{padding:0 10px 12px}.customer-payment-panel>summary{padding:12px 10px}}
+
+/* Signed-in dashboard only: readable scale and full storefront grid. */
+[data-server-dashboard]{font-family:Manrope,Arial,sans-serif;font-kerning:normal;letter-spacing:normal}
+[data-server-account] [data-server-dashboard].account-dashboard{max-width:none;width:100%;padding:24px 0 64px;box-sizing:border-box}
+[data-server-dashboard] .account-dashboard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+[data-server-dashboard] .account-dashboard-head h1{font-size:clamp(32px,3.4vw,46px);line-height:1.15}
+[data-server-dashboard] .account-dashboard-login-state{font-size:15px;color:#42586a}
+[data-server-account] [data-server-dashboard] .account-layout-v2{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px}
+[data-server-account] [data-server-dashboard] .account-layout-v2.profile-completing{grid-template-columns:minmax(0,1fr);max-width:760px}
+[data-server-account] [data-server-dashboard] .account-nav{padding:10px;border-radius:12px;gap:6px;top:110px}
+[data-server-account] [data-server-dashboard] .account-nav button{min-height:54px;padding:12px 14px;font:650 16px/1.4 Manrope,Arial,sans-serif!important;color:#42586a;text-align:left;justify-content:flex-start}
+[data-server-account] [data-server-dashboard] .account-nav button.active{background:#102a43;color:#fff;border-color:#102a43}
+[data-server-account] [data-server-dashboard] .account-nav button svg{width:20px;height:20px;flex-basis:20px}
+[data-server-account] [data-server-dashboard] .account-panel{padding:30px;border:1px solid #ded8ce;border-radius:14px;box-shadow:none;background:#fff}
+[data-server-account] [data-server-dashboard] .account-panel h2{font:700 29px/1.28 Manrope,Arial,sans-serif;letter-spacing:-.025em;margin:0 0 10px}
+[data-server-account] [data-server-dashboard] .account-panel .account-panel-lead{font:400 16px/1.55 Manrope,Arial,sans-serif!important;color:#42586a!important;margin:0 0 20px}
+[data-server-account] [data-server-dashboard] .account-panel-heading .account-panel-lead{margin-bottom:0}
+[data-server-dashboard] .account-catalog-link{font:650 15px/1.5 Manrope,Arial,sans-serif;color:#102a43}
+[data-server-account] [data-server-dashboard] .account-signout{font:650 14px/1.4 Manrope,Arial,sans-serif;min-height:46px;border-radius:8px}
+[data-server-dashboard] .server-order-card{background:#fff;border:1px solid #ddd7cb;padding:22px;border-radius:12px;margin:16px 0}
+[data-server-dashboard] .server-order-head h3{font:700 21px/1.35 Manrope,Arial,sans-serif;margin:0 0 5px}
+[data-server-dashboard] .server-order-meta{font-size:14px!important;line-height:1.5!important;color:#42586a}
+[data-server-dashboard] .server-order-status{font-size:14px;font-weight:650;padding:8px 12px;line-height:1.4;text-align:center}
+[data-server-dashboard] .server-order-item{gap:16px;padding:18px 0;margin-top:12px}
+[data-server-dashboard] .server-order-item strong{font:650 17px/1.45 Manrope,Arial,sans-serif}
+[data-server-dashboard] .server-order-image{width:80px;height:80px}
+[data-server-dashboard] .server-order-price{font-size:17px;font-weight:700}
+[data-server-dashboard] .order-progress{background:#f6f4ee;padding:18px 14px;margin:18px 0 10px}
+[data-server-dashboard] .order-progress-label{font-size:13px;line-height:1.45}
+[data-server-dashboard] .order-progress-note{font-size:15px!important;color:#42586a}
+[data-server-dashboard] .customer-order-finance{background:#f8f6f1;padding:18px;gap:12px}
+[data-server-dashboard] .customer-finance-row{font-size:16px;line-height:1.45}
+[data-server-dashboard] .customer-finance-total>strong{font-size:23px}
+[data-server-dashboard] .customer-payment-panel>summary{font-size:16px;padding:16px}
+[data-server-dashboard] .customer-payment-body{padding:0 16px 16px}
+[data-server-dashboard] .customer-payment-field{font-size:15px;line-height:1.5}
+[data-server-dashboard] .customer-payment-primary,[data-server-dashboard] .customer-payment-secondary{font-size:15px;min-height:48px}
+[data-server-dashboard] .customer-payment-refresh{font-size:14px}
+[data-server-dashboard] .customer-payment-bank>strong{font-size:16px}
+[data-server-account] [data-server-dashboard] [data-server-profile] h3{font:700 18px/1.4 Manrope,Arial,sans-serif;margin-bottom:18px}
+[data-server-account] [data-server-dashboard] [data-server-profile] h3 small{font-size:13px}
+[data-server-account] [data-server-dashboard] [data-server-profile] .profile-grid{gap:20px 24px}
+[data-server-account] [data-server-dashboard] [data-server-profile] .account-auth-field span{font:650 15px/1.4 Manrope,Arial,sans-serif;color:#263e53}
+[data-server-account] [data-server-dashboard] [data-server-profile] .account-auth-field input{font:500 17px/1.4 Manrope,Arial,sans-serif;min-height:54px;height:54px;max-height:54px;background:#fff}
+[data-server-account] [data-server-dashboard] [data-server-profile] .account-auth-field input[readonly]{background:#f5f6f7;color:#34495b}
+[data-server-account] [data-server-dashboard] [data-server-profile] .phone-input-hint{font:400 13px/1.5 Manrope,Arial,sans-serif;color:#42586a}
+[data-server-account] [data-server-dashboard] [data-server-profile] .profile-submit{font:700 16px/1.4 Manrope,Arial,sans-serif;min-height:52px;border-radius:8px}
+[data-server-dashboard] .profile-message{font-size:15px;color:#42586a}
+[data-server-dashboard] .account-withdrawal h3{font-size:18px}
+[data-server-dashboard] .account-withdrawal p,[data-server-dashboard] .account-withdrawal-link{font-size:14px}
+[data-server-dashboard] .account-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+[data-server-dashboard] .account-overview-card{display:grid;gap:8px;padding:22px;border:1px solid #ded8ce;border-radius:12px;background:#faf8f4;text-decoration:none;color:#10273c;min-width:0}
+[data-server-dashboard] .account-overview-card>span:first-child{font-size:13px;color:#876326}
+[data-server-dashboard] .account-overview-card strong{font-size:20px;line-height:1.35}
+[data-server-dashboard] .account-overview-card small{font-size:14px;color:#42586a;line-height:1.5}
+[data-server-dashboard] .account-overview-card>span:last-child{font-size:22px;justify-self:end}
+[data-server-dashboard] .account-overview-card:hover{border-color:#a58345;background:#f4efe4}
+@media(max-width:1000px){[data-server-account] [data-server-dashboard] .account-layout-v2{grid-template-columns:minmax(0,1fr);gap:18px}[data-server-account] [data-server-dashboard] .account-nav{position:static;grid-template-columns:repeat(4,minmax(0,1fr))!important;top:auto}[data-server-account] [data-server-dashboard] .account-nav button{justify-content:center;text-align:center;white-space:normal}}
+@media(max-width:720px){
+[data-server-account] [data-server-dashboard] .account-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}
+[data-server-account] [data-server-dashboard] .account-nav button{font-size:14px!important;line-height:1.4!important;min-height:48px;padding:9px!important;justify-content:flex-start;text-align:left!important}
+[data-server-account] [data-server-dashboard] .account-nav button svg{display:block;width:18px;height:18px;flex-basis:18px}
+[data-server-account] [data-server-dashboard] .account-panel{padding:20px 16px!important;overflow:visible!important}
+[data-server-account] [data-server-dashboard] .account-panel h2{font-size:25px!important;line-height:1.3!important}
+[data-server-account] [data-server-dashboard] .account-panel .account-panel-lead{font-size:15px!important;margin:0 0 16px!important}
+[data-server-account] [data-server-dashboard] .account-signout{font-size:14px!important;min-height:44px!important}
+[data-server-dashboard] .account-catalog-link{font-size:14px!important}
+[data-server-dashboard] .server-order-card{padding:16px}
+[data-server-dashboard] .server-order-head{flex-wrap:wrap}
+[data-server-dashboard] .server-order-head h3{font-size:19px}
+[data-server-dashboard] .server-order-status{font-size:13px}
+[data-server-dashboard] .server-order-item strong{font-size:16px}
+[data-server-dashboard] .server-order-image{width:56px;height:56px}
+[data-server-dashboard] .order-progress-track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+[data-server-dashboard] .order-progress-track li:nth-child(3)::after{display:none}
+[data-server-dashboard] .order-progress-label{font-size:12px}
+[data-server-dashboard] .customer-order-finance{padding:12px}
+[data-server-dashboard] .customer-finance-row{font-size:14px}
+[data-server-dashboard] .customer-finance-total>strong{font-size:19px}
+[data-server-account] [data-server-dashboard] [data-server-profile] .profile-grid{grid-template-columns:minmax(0,1fr)}
+[data-server-account] [data-server-dashboard] [data-server-profile] .account-auth-field input{font-size:16px!important}
+[data-server-dashboard] .account-overview-grid{grid-template-columns:minmax(0,1fr)}
+}
