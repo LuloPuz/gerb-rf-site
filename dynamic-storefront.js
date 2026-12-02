@@ -36,7 +36,9 @@ function bindCart(button,sku,selected,label){
  });
 }
 function renderProduct(p){
- document.title=p.title+' | Держава';$('[data-ds-crumb]').textContent=p.title;
+ // Preserve the server-rendered canonical title on public product pages.
+ if(adminPreview||layoutCheck||!document.querySelector('link[rel="canonical"]'))document.title=p.title+' | Держава';
+ $('[data-ds-crumb]').textContent=p.title;
  renderProductCard(p,{target:content,makePhoto:(id,alt)=>adminPreview?adminPhoto(id,alt):layoutCheck?legacyImage(id,alt):image(id,alt),bindPurchase:adminPreview?undefined:bindCart,backHref:adminPreview?'catalog.html?preview=admin':'products.html'+(layoutCheck?'?layout=check':'')});
  showContent();
 }
