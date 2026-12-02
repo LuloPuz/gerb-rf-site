@@ -26,14 +26,12 @@
   "gerb-rf-na-shchite-gorelef.html": "1018"
 };
  const groups={
- 'gerb-rf.html':'герб России',
  'gerb-rf-bez-shchita.html':'герб России без щита',
  'gerb-rf-barelef.html':'герб России без щита барельеф',
  'gerb-rf-na-shchite.html':'герб России на щите',
  'gerb-rf-na-shchite-barelef.html':'герб России на щите барельеф',
  'gerb-rf-na-shchite-barelef-kraska.html':'герб России на щите краска',
  'gerb-rf-na-shchite-barelef-metallizaciya.html':'герб России на щите металлизация',
- 'gerb-moskvy.html':'герб Москвы',
  'gerb-moskvy-bez-shchita.html':'герб Москвы без щита',
  'gerb-moskvy-na-shchite.html':'герб Москвы на щите',
  'gerb-moskvy-na-shchite-kraska.html':'герб Москвы на щите краска',

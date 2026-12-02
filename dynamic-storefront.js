@@ -50,6 +50,9 @@ async function loadProduct(){
  catch(e){showStatus(e.status===404?'Карточка пока недоступна. Вернитесь в каталог.':'Не удалось загрузить карточку. Обновите страницу.');}
 }
 function renderList(products,preview=false){
+ const scope=document.body.dataset.seoCategory;
+ if(scope==='rf')products=products.filter(p=>p.category==='rf');
+ else if(scope==='moscow')products=products.filter(p=>p.category==='city'&&/москв/i.test(p.title));
  const search=$('[data-ds-search]'),category=$('[data-ds-category]');
  search.value=new URLSearchParams(location.search).get('q')||'';
  const render=()=>{
