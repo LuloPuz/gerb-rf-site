@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://gerbrf.ru/sitemap.xml
+Sitemap: https://gerbrf.ru/sitemap-images.xml
