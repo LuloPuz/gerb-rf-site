@@ -25,7 +25,7 @@
 
   const brand=header.querySelector('.brand');
   if(brand){
-    brand.setAttribute('href','index.html');
+    brand.setAttribute('href','./');
     brand.setAttribute('aria-label','На главную');
   }
 
@@ -44,7 +44,7 @@
   nav.setAttribute('aria-label','Основная навигация');
   if(!header.hasAttribute('data-static-header')) nav.innerHTML=
     '<a href="payment-delivery.html#contacts">Контакты</a>';
-  nav.querySelectorAll('a[href="#production"],a[href="index.html#production"]').forEach(a=>a.remove());
+  nav.querySelectorAll('a[href="#production"],a[href="index.html#production"],a[href="./#production"]').forEach(a=>a.remove());
 
   const footer=document.querySelector('.site-footer');
   if(footer && !footer.id) footer.id='contacts';
@@ -274,7 +274,7 @@
 })();
 
 // Route Moscow links to the Moscow catalog page.
-document.querySelectorAll('a[href="index.html#moscow"], a[href="#moscow"]').forEach(link => {
+document.querySelectorAll('a[href="index.html#moscow"], a[href="./#moscow"], a[href="#moscow"]').forEach(link => {
   link.setAttribute('href', 'gerb-moskvy.html');
 });
 
@@ -860,4 +860,12 @@ if(!document.getElementById('site-search-all-variants-style')){
     event.preventDefault();
     window.location.href='offer.html';
   },true);
+})();
+
+// Normalize legacy homepage links on all pages, preserving fragments and queries.
+(function cleanHomepageLinks(){
+  document.querySelectorAll('a[href]').forEach(a=>{
+    const href=a.getAttribute('href');
+    if (/^(?:\.\/)?index\.html(?:[?#]|$)/.test(href)) a.setAttribute('href',href.replace(/^(?:\.\/)?index\.html/,'./'));
+  });
 })();
