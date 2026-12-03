@@ -79,22 +79,22 @@
  }
  function show(){
   panel.hidden=false;
-  panel.querySelector('[data-analytics-message]').textContent='С вашего разрешения Яндекс Метрика собирает статистику посещений с помощью cookie и технических данных браузера. Отказ не влияет на покупки.';
+  panel.querySelector('[data-analytics-message]').textContent='Мы используем необходимые cookie для работы сайта, а с вашего согласия — Яндекс Метрику для анализа посещений.';
   panel.querySelector('button').focus({preventScroll:true});
  }
  function setup(){
   if(document.getElementById('derzhava-analytics-settings'))return;
   const footer=document.querySelector('.site-footer')||document.body;
   const wrapper=document.createElement('div');wrapper.className='da-settings-wrap';
-  settingButton=makeButton('Настройки аналитики',show);settingButton.id='derzhava-analytics-settings';settingButton.className='da-settings';
+  settingButton=makeButton('Настройки cookie',show);settingButton.id='derzhava-analytics-settings';settingButton.className='da-settings';
   wrapper.append(settingButton);footer.append(wrapper);
   panel=document.createElement('section');panel.className='da-panel';panel.hidden=true;
-  panel.setAttribute('aria-label','Настройки аналитики');
-  const title=document.createElement('h2');title.textContent='Аналитика сайта';
-  const p=document.createElement('p');p.setAttribute('data-analytics-message','');p.textContent='С вашего разрешения Яндекс Метрика собирает статистику посещений с помощью cookie и технических данных браузера. Отказ не влияет на покупки.';
-  const link=document.createElement('a');link.href='/analytics-consent.html';link.textContent='Согласие на аналитику и условия обработки';
+  panel.setAttribute('aria-label','Настройки cookie');
+  const title=document.createElement('h2');title.textContent='Использование cookie';
+  const p=document.createElement('p');p.setAttribute('data-analytics-message','');p.textContent='Мы используем необходимые cookie для работы сайта, а с вашего согласия — Яндекс Метрику для анализа посещений.';
+  const link=document.createElement('a');link.href='/analytics-consent.html';link.textContent='Подробнее об обработке данных';
   const actions=document.createElement('div');actions.className='da-actions';
-  actions.append(makeButton('Разрешить аналитику',()=>choose('allow')),makeButton('Отказаться',()=>choose('deny')));
+  actions.append(makeButton('Принять',()=>choose('allow')),makeButton('Отклонить',()=>choose('deny')));
   panel.append(title,p,link,actions);document.body.append(panel);
   const choice=read();
   if(choice==='allow')start();
