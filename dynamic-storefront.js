@@ -109,7 +109,8 @@ async function loadLayoutCheck(){
   if(kind==='list'){previewNotice('/catalog.html#popular');renderList(data,true);return;}
   const sku=new URLSearchParams(location.search).get('sku'),p=data.find(x=>x.sku===sku);
   if(!p){showStatus('Товар для сравнения не найден.');return;}
-  const page=await staticPage(p.path);
+  const legacy=new URL(p.path,location.origin);legacy.search='?layout=check';
+  const page=await staticPage(legacy.pathname+legacy.search);
   const main=page.querySelector('[data-gallery-main]')?.getAttribute('src')||p.image;
   const thumbs=[...page.querySelectorAll('.gallery-thumb[data-src]')].map(x=>x.dataset.src);
   p.photos=[...new Set([main,...thumbs].map(x=>legacyUrl(x)))].map(id=>({id}));
