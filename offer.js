@@ -128,7 +128,9 @@
         showStatus(messages[p.error]||'Не удалось подтвердить отправку. Повторите с теми же данными.');return;
       }
       if(![200,201].includes(r.status)||p.kind!=='offer'||typeof p.number!=='string'||!/^[1-9]\d*$/.test(p.number)||typeof p.linked!=='boolean')throw Error('Не удалось подтвердить отправку. Повторите с теми же данными.');
-      clearAttempt();showStatus('Заявка принята. Открываем личный кабинет…');location.assign('/account.html');return;
+      clearAttempt();showStatus('Заявка принята. Открываем личный кабинет…');
+      await window.derzhavaAnalytics?.beforeNavigation('request_success',p.number);
+      location.assign('/account.html');return;
     }catch(error){showStatus(error instanceof Error&&error.message.startsWith('Результат предыдущей')?error.message:'Не удалось подтвердить отправку. Повторите с теми же данными.');}
     finally{busy=false;renderReady();}
   });

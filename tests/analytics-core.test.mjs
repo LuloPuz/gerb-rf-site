@@ -42,3 +42,13 @@ test('analytics transport failure never breaks commerce',()=>{
  const a=createAnalytics({allowed:()=>true,getYm:()=>()=>{throw Error('blocked')},getLayer:()=>{throw Error('blocked')}});
  assert.equal(a.goal('begin_checkout'),false);assert.equal(a.add(item),false);
 });
+
+test('confirmed goal callback permits navigation without exposing reference',async()=>{
+ const calls=[];const a=createAnalytics({allowed:()=>true,getYm:()=> (...args)=>{calls.push(args.slice(0,4));args[4]();}});
+ await a.beforeNavigation('order_success','123');
+ assert.deepEqual(calls,[[COUNTER_ID,'reachGoal','order_success',{}]]);
+});
+test('navigation continues without analytics or an unavailable callback',async()=>{
+ const a=createAnalytics({allowed:()=>false});await a.beforeNavigation('request_success','123');
+ const b=createAnalytics({allowed:()=>true,getYm:()=>()=>{}});await b.beforeNavigation('request_success','124');
+});

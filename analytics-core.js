@@ -9,7 +9,7 @@ export function createAnalytics({allowed, getYm, getLayer, storage} = {}) {
   function enabled() {
     try { return allowed?.() === true; } catch { return false; }
   }
-  function goal(name, reference) {
+  function goal(name, reference, callback) {
     try {
       if (!enabled() || !goals.has(name)) return false;
       const ym = getYm?.();
@@ -22,7 +22,8 @@ export function createAnalytics({allowed, getYm, getLayer, storage} = {}) {
         try { if (storage?.getItem(key) === '1') return false; } catch {}
       }
       // Never transmit the internal reference, contacts, form payload or revenue.
-      ym(COUNTER_ID, 'reachGoal', name);
+      if (typeof callback === 'function') ym(COUNTER_ID, 'reachGoal', name, {}, callback);
+      else ym(COUNTER_ID, 'reachGoal', name);
       if (key) {
         sent.add(key);
         try { storage?.setItem(key, '1'); } catch {}
@@ -45,5 +46,14 @@ export function createAnalytics({allowed, getYm, getLayer, storage} = {}) {
       return true;
     } catch { return false; }
   }
-  return Object.freeze({goal,add});
+  // A blocked or slow counter must never prevent a confirmed order from redirecting.
+  function beforeNavigation(name, reference) {
+    return new Promise(resolve => {
+      let timer;
+      const finish=()=>{clearTimeout(timer);resolve();};
+      timer=setTimeout(finish,600);
+      if(!goal(name,reference,finish))finish();
+    });
+  }
+  return Object.freeze({goal,add,beforeNavigation});
 }

@@ -1,4 +1,4 @@
-import {COUNTER_ID,createAnalytics} from './analytics-core.js';
+import {COUNTER_ID,createAnalytics} from './analytics-core.js?v=2';
 import {CONSENT_KEY,isPublicPage,readConsent,saveConsent,safePageUrl,safeReferrer} from './analytics-consent.js';
 if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
  window.__derzhavaAnalyticsRuntime=true;

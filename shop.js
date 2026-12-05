@@ -109,8 +109,13 @@
     }
     const items=cart();
     const existing=items.find(x=>x.sku===item.sku&&canonicalSize(x.size)===canonicalSize(item.size));
-    if(existing) existing.qty=Math.min(100,(Number(existing.qty)||1)+1); else items.push(item);
+    const previousQuantity=existing?(Number(existing.qty)||1):0;
+    if(existing) existing.qty=Math.min(100,previousQuantity+1); else items.push(item);
     write(CART_KEY,items);updateHeaderCount();
+    if(catalogState==='published'&&(!existing||existing.qty>previousQuantity)){
+      window.derzhavaAnalytics?.goal('add_to_cart');
+      window.derzhavaAnalytics?.add(item,1);
+    }
     document.querySelectorAll('[data-cart-link]').forEach(link=>{
       link.classList.remove('cart-attention');
       void link.offsetWidth;
@@ -290,7 +295,16 @@
       const i=Number(row.dataset.cartIndex);
       row.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{
         const next=cart();const item=next[i];if(!item)return;
-        if(busy)return;item.qty=Math.min(100,Math.max(1,(Number(item.qty)||1)+Number(btn.dataset.qty)));setCart(next);renderCart();
+        if(busy)return;
+        const before=Number(item.qty)||1;
+        item.qty=Math.min(100,Math.max(1,before+Number(btn.dataset.qty)));setCart(next);renderCart();
+        if(item.qty>before&&catalogState==='published'){
+          const v=catalogSnapshot?.byKey.get(catalogModel.variantKey(item.sku,item.size));
+          if(v&&v.price===Number(item.price)){
+            window.derzhavaAnalytics?.goal('add_to_cart');
+            window.derzhavaAnalytics?.add({...item,size:v.size,price:v.price},item.qty-before);
+          }
+        }
       }));
       row.querySelector('[data-remove]')?.addEventListener('click',()=>{
         if(busy)return;const next=cart();next.splice(i,1);setCart(next);renderCart();
@@ -303,6 +317,7 @@
       openCheckout.hidden=!checkout.hidden;
       openCheckout.addEventListener('click',()=>{
         checkout.hidden=false;openCheckout.hidden=true;
+        if(catalogState==='published'&&catalogSnapshot?.intakeEnabled)window.derzhavaAnalytics?.goal('begin_checkout');
         const heading=checkout.querySelector('h2');
         if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
         fillCheckout();
@@ -404,7 +419,8 @@
           }
           status(messages[result.error]||'Не удалось подтвердить отправку. Повторите с теми же данными.');return;
         }
-        if(!/^[1-9][0-9]*$/.test(result.number)||!Number.isSafeInteger(result.total)||result.total<1||typeof result.linked!=='boolean')throw Error();
+        if(![200,201].includes(response.status)||typeof result.number!=='string'||!/^[1-9][0-9]*$/.test(result.number)||!Number.isSafeInteger(result.total)||result.total<1||typeof result.linked!=='boolean')throw Error();
+        const conversion=window.derzhavaAnalytics?.beforeNavigation('order_success',result.number);
         let cleared=false;
         if(JSON.stringify(cart())===snapshot){try{setCart([]);cleared=true;}catch{}}
         if(cleared)clearAttempt();
@@ -416,7 +432,7 @@
         const link='<a class="button button-gold" href="account.html">Перейти в личный кабинет</a>';
         if(cleared)document.querySelector('[data-cart-page]').classList.add('order-completed');
         success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заказ № '+esc(String(result.number).padStart(6,'0'))+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="catalog.html">Продолжить покупки</a></div>';
-        if(cleared){location.assign('/account.html');return;}
+        if(cleared){await conversion;location.assign('/account.html');return;}
         requestAnimationFrame(()=>scrollCartSection(success));
       }catch(error){status(error?.message?.startsWith('Результат предыдущей')?error.message:'Не удалось подтвердить отправку. Корзина сохранена; повторите с теми же данными.');}
       finally{busy=false;controls.forEach(el=>el.disabled=false);submit.textContent='Отправить заявку';}
