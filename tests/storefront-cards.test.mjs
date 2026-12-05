@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 async function load(file){return 'data:text/javascript;base64,'+Buffer.from(await readFile(new URL('../'+file,import.meta.url))).toString('base64');}
 let src=await readFile(new URL('../storefront-cards.js',import.meta.url),'utf8');
-src=src.replace('./dynamic-search.js?v=20261128-search1',await load('dynamic-search.js')).replace('./catalog-pricing.js?v=20261128-cart2',await load('catalog-pricing.js')).replace("const layoutCheck=new URLSearchParams(location.search).get('layout')==='check';",'const layoutCheck=false;');
+// The browser cache version changes independently of this test harness.
+for(const file of ['dynamic-search.js','catalog-pricing.js']){
+ const imports=[...src.matchAll(/['"]\.\/([\w-]+\.js)(?:\?[^'"]*)?['"]/g)].filter(m=>m[1]===file);
+ assert.equal(imports.length,1,'Expected one import of '+file);
+ src=src.replace(imports[0][0],"'"+await load(file)+"'");
+}
+const layout="const layoutCheck=new URLSearchParams(location.search).get('layout')==='check';";
+assert.ok(src.includes(layout),'Expected browser-only layout check');
+src=src.replace(layout,'const layoutCheck=false;');
 const m=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const p={sku:'1001',title:'Герб Москвы',finish:'Покрытие краской · Барельеф · Без щита',category:'city',priceFrom:1000,imageId:'12345678-1234-4234-8234-123456789abc'};
 const v={sku:p.sku,title:p.title,finish:p.finish,size:'10 × 20 см',price:1000,url:'product-1001.html',image:'',dynamicImageId:p.imageId};
