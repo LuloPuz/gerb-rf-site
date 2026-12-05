@@ -15,9 +15,11 @@ if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
    window.dataLayer=Array.isArray(window.dataLayer)?window.dataLayer:[];
    window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)};
    window.ym.l=Date.now();
-   const tag=document.createElement('script');tag.async=true;tag.src='https://mc.yandex.ru/metrika/tag.js?id='+COUNTER_ID;
-   tag.referrerPolicy='origin';
-   document.head.append(tag);
+   if(!document.querySelector('script[data-derzhava-metrika]')){
+    const tag=document.createElement('script');tag.async=true;tag.src='https://mc.yandex.ru/metrika/tag.js?id='+COUNTER_ID;
+    tag.referrerPolicy='origin';tag.dataset.derzhavaMetrika='true';
+    document.head.append(tag);
+   }
    started=true;
    const formPage=['/cart.html','/offer.html'].includes(location.pathname);
    window.ym(COUNTER_ID,'init',{ssr:true,defer:true,clickmap:!formPage,trackLinks:true,accurateTrackBounce:true,ecommerce:'dataLayer',webvisor:false,disableYtm:true,sendTitle:false});
