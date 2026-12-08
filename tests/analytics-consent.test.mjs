@@ -17,3 +17,15 @@ test('page and referrer payloads do not include free-form queries, fragments or 
  assert.equal(safeReferrer('https://example.test/private?email=x'),'https://example.test/');
  assert.equal(safeReferrer('https://gerbrf.ru/account.html?token=x'),'https://gerbrf.ru/');
 });
+
+test('Direct identifiers survive while opaque etext and unreviewed parameters are omitted from manual hit',()=>{
+ const u=new URL(safePageUrl('https://gerbrf.ru/catalog.html?etext=test-only&yclid=12345678901234567890&utm_source=yandex&utm_medium=cpc&utm_campaign=717086603&utm_content=1928866336933822121&utm_term=diagnostic&email=private%40example.test'));
+ assert.equal(u.searchParams.get('yclid'),'12345678901234567890');
+ assert.equal(u.searchParams.get('utm_content'),'1928866336933822121');
+ assert.equal(u.searchParams.get('utm_campaign'),'717086603');
+ assert.equal(u.searchParams.get('utm_source'),'yandex');
+ assert.equal(u.searchParams.get('utm_medium'),'cpc');
+ assert.equal(u.searchParams.has('etext'),false);
+ assert.equal(u.searchParams.has('email'),false);
+ assert.equal(new URL(safePageUrl('https://gerbrf.ru/?utm_term=123456789012')).searchParams.has('utm_term'),false);
+});

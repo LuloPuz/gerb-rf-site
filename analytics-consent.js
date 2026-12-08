@@ -15,6 +15,8 @@ export function safePageUrl(value){
  if(!isPublicPage(value))return '';
  const u=new URL(value),out=new URL(u.pathname,u.origin);
  for(const [k,v] of u.searchParams){
+  // Direct campaign and ad IDs are numeric and may exceed ten digits.
+  if(['utm_campaign','utm_content'].includes(k)&&/^[0-9]{1,32}$/.test(v)){out.searchParams.set(k,v);continue;}
   if(k==='sku'&&/^[0-9]{4,12}$/.test(v))out.searchParams.set(k,v);
   if(['yclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].includes(k)&&v.length<=180&&/^[\p{L}\p{N} _.,+\-]+$/u.test(v)&&!/[0-9]{10,}/.test(v)&&k!=='yclid')out.searchParams.set(k,v);
   if(k==='yclid'&&/^[0-9]{1,32}$/.test(v))out.searchParams.set(k,v);

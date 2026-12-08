@@ -1,5 +1,5 @@
 import {COUNTER_ID,createAnalytics} from './analytics-core.js?v=2';
-import {CONSENT_KEY,isPublicPage,readConsent,saveConsent,safePageUrl,safeReferrer} from './analytics-consent.js';
+import {CONSENT_KEY,isPublicPage,readConsent,saveConsent,safePageUrl,safeReferrer} from './analytics-consent.js?v=2';
 if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
  window.__derzhavaAnalyticsRuntime=true;
  let storage;try{storage=window.localStorage}catch{}
@@ -12,7 +12,7 @@ if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
  function start(){
   if(started||!allowed())return;
   // Do not track legal documents or free-form search URLs with unreviewed parameters.
-  if(location.pathname==='/privacy.html'||[...new URLSearchParams(location.search).keys()].some(k=>!['sku','yclid','utm_source','utm_medium','utm_campaign','utm_content','utm_term','_ym_debug'].includes(k)))return;
+  if(location.pathname==='/privacy.html'||[...new URLSearchParams(location.search).keys()].some(k=>!['sku','yclid','etext','utm_source','utm_medium','utm_campaign','utm_content','utm_term','_ym_debug'].includes(k)))return;
   try{
    window[disableKey]=false;
    window.dataLayer=Array.isArray(window.dataLayer)?window.dataLayer:[];
