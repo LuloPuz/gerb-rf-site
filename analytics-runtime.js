@@ -1,5 +1,5 @@
 import {COUNTER_ID,createAnalytics} from './analytics-core.js?v=2';
-import {CONSENT_KEY,isPublicPage,readConsent,saveConsent,safePageUrl,safeReferrer} from './analytics-consent.js?v=2';
+import {CONSENT_KEY,isPublicPage,readConsent,saveConsent,safePageUrl,safeReferrer} from './analytics-consent.js?v=3';
 if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
  window.__derzhavaAnalyticsRuntime=true;
  let storage;try{storage=window.localStorage}catch{}
@@ -24,7 +24,7 @@ if(isPublicPage(location.href)&&!window.__derzhavaAnalyticsRuntime){
     document.head.append(tag);
    }
    started=true;
-   const formPage=['/cart.html','/offer.html'].includes(location.pathname);
+   const formPage=['/cart.html','/offer.html','/individualnyj-zakaz/'].includes(location.pathname);
    window.ym(COUNTER_ID,'init',{ssr:true,defer:true,clickmap:!formPage,trackLinks:true,accurateTrackBounce:true,ecommerce:'dataLayer',webvisor:false,disableYtm:true,sendTitle:false});
    window.ym(COUNTER_ID,'hit',safePageUrl(location.href),{referer:safeReferrer(document.referrer)});
   }catch{}
