@@ -46,9 +46,9 @@ function validProduct(p,sku){
  return p?.sku===sku&&['title','finish','description','specs','material','leadTime'].every(k=>typeof p[k]==='string')&&Object.hasOwn(categories,p.category)&&Array.isArray(p.variants)&&p.variants.length>0&&p.variants.every(v=>typeof v.size==='string'&&priceOK(v.price)&&(!Object.hasOwn(v,'oldPrice')||priceOK(v.oldPrice)&&v.oldPrice>v.price))&&Array.isArray(p.photos)&&p.photos.length>0&&p.photos.length<=8&&p.photos.every(ph=>uuidOK(ph.id));
 }
 async function loadProduct(){
- const params=new URLSearchParams(location.search),sku=params.get('sku');
- if(params.getAll('sku').length!==1||!skuOK(sku)){showStatus('Товар не найден. Вернитесь в каталог.');return;}
- try{const p=await get('/api/catalog/product?sku='+encodeURIComponent(sku));if(!validProduct(p,sku))throw Error();renderProduct(p);}
+ const params=new URLSearchParams(location.search),slug=location.pathname.match(/^\/product\/([a-z0-9-]+)\/$/)?.[1],sku=slug?slug.slice(-4):params.get('sku');
+ if((slug?params.has('sku'):params.getAll('sku').length!==1)||!skuOK(sku)){showStatus('Товар не найден. Вернитесь в каталог.');return;}
+ try{const p=await get('/api/catalog/product?sku='+encodeURIComponent(sku));if(!validProduct(p,sku)||(slug&&p.slug!==slug))throw Error();renderProduct(p);}
  catch(e){showStatus(e.status===404?'Карточка пока недоступна. Вернитесь в каталог.':'Не удалось загрузить карточку. Обновите страницу.');}
 }
 function renderList(products,preview=false){
