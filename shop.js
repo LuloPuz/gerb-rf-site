@@ -28,10 +28,10 @@
   }
   function safePath(value,product=false){
     try{const u=new URL(String(value||''),location.href);
-      if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return product?'catalog.html':'';
-      if(product&&!/\/[a-z0-9-]+\.html$/.test(u.pathname))return 'catalog.html';
+      if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return product?'/catalog/':'';
+      if(product&&!/\/[a-z0-9-]+\.html$/.test(u.pathname)&&!/^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9]{4}\/$/.test(u.pathname))return '/catalog/';
       return u.pathname+u.search;
-    }catch{return product?'catalog.html':'';}
+    }catch{return product?'/catalog/':'';}
   }
   function toast(html,cartLink=false){
     let el=document.querySelector('.shop-toast');
@@ -96,7 +96,7 @@
     const finish=info.querySelector('.final-finish')?.textContent?.trim()||'';
     const sku=(info.querySelector('.product-article')?.textContent||'').replace(/[^0-9]/g,'').slice(0,4);
     const image=document.querySelector('[data-gallery-main]')?.getAttribute('src')||document.querySelector('.final-product-main img')?.getAttribute('src')||'';
-    const url=location.pathname.split('/').pop()+location.search;
+    const url=location.pathname+location.search;
     return {id:url+'|'+size,title,finish,sku,size,price,image,url,qty:1};
   }
 
@@ -138,11 +138,11 @@
     direct.parentNode.insertBefore(actions,direct);
     direct.classList.add('shop-direct-order');
     direct.textContent='Продолжить покупки';
-    direct.setAttribute('href','catalog.html#popular');
+    direct.setAttribute('href','/catalog/#popular');
     direct.removeAttribute('target');
     direct.addEventListener('click',event=>{
       const ref=document.referrer||'';
-      if(ref.includes('/catalog.html')){
+      if(ref.includes('/catalog/')){
         event.preventDefault();
         history.back();
       }
@@ -171,7 +171,7 @@
     const photo=card.querySelector('.popular-media img');
     const image=photo?.dataset.originalSrc||photo?.getAttribute('src')||'';
     const link=card.querySelector('.popular-card-cta')||card.querySelector('.popular-hit');
-    const url=link?.getAttribute('href')||'catalog.html';
+    const url=link?.getAttribute('href')||'/catalog/';
     if(!price&&!allowUnpriced) return null;
     return {id:url+'|'+size,title,finish,sku,size,price,image,url,qty:1};
   }
@@ -265,8 +265,8 @@
     const items=cart();
 
     if(!items.length){
-      list.innerHTML='<div class="cart-empty"><span class="cart-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><strong>Корзина пуста</strong><p>Выберите изделие в каталоге и добавьте его в корзину.</p><a class="button button-gold" href="catalog.html">Перейти в каталог</a><a class="cart-empty-link" href="offer.html">Нужен другой герб? Получить предложение</a></div>';
-      summary.innerHTML='<h2>Ваш заказ</h2><div class="summary-row"><span>Товаров</span><strong>0</strong></div><div class="summary-total"><span>Итого</span><strong>0 ₽</strong></div><a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>';
+      list.innerHTML='<div class="cart-empty"><span class="cart-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><strong>Корзина пуста</strong><p>Выберите изделие в каталоге и добавьте его в корзину.</p><a class="button button-gold" href="/catalog/">Перейти в каталог</a><a class="cart-empty-link" href="offer.html">Нужен другой герб? Получить предложение</a></div>';
+      summary.innerHTML='<h2>Ваш заказ</h2><div class="summary-row"><span>Товаров</span><strong>0</strong></div><div class="summary-total"><span>Итого</span><strong>0 ₽</strong></div><a class="cart-continue-button" href="/catalog/">Продолжить покупки</a>';
       if(checkout) checkout.hidden=true;
       return;
     }
@@ -289,7 +289,7 @@
       '<div class="summary-total"><div class="summary-total-label"><span>Итого</span><small>Без учёта доставки</small></div><strong>'+money(cartTotal())+'</strong></div>'+
       '<p class="cart-summary-note">Оплата после согласования заказа.</p>'+
       '<button class="cart-checkout-button" type="button" data-open-checkout>Перейти к оформлению</button>'+
-      '<a class="cart-continue-button" href="catalog.html">Продолжить покупки</a>';
+      '<a class="cart-continue-button" href="/catalog/">Продолжить покупки</a>';
 
     list.querySelectorAll('[data-cart-index]').forEach(row=>{
       const i=Number(row.dataset.cartIndex);
@@ -431,7 +431,7 @@
         const warning=cleared?'':'<p>Корзина не очищена. Не отправляйте этот заказ повторно.</p>';
         const link='<a class="button button-gold" href="account.html">Перейти в личный кабинет</a>';
         if(cleared)document.querySelector('[data-cart-page]').classList.add('order-completed');
-        success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заказ № '+esc(String(result.number).padStart(6,'0'))+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="catalog.html">Продолжить покупки</a></div>';
+        success.innerHTML='<p class="order-success-kicker">ЗАЯВКА ПРИНЯТА</p><h2>Заказ № '+esc(String(result.number).padStart(6,'0'))+'</h2><p>'+note+'</p>'+warning+'<div class="order-success-total"><span>Стоимость товаров</span><strong>'+money(result.total)+'</strong></div><div class="order-success-actions">'+link+'<a class="button order-secondary" href="/catalog/">Продолжить покупки</a></div>';
         if(cleared){await conversion;location.assign('/account.html');return;}
         requestAnimationFrame(()=>scrollCartSection(success));
       }catch(error){status(error?.message?.startsWith('Результат предыдущей')?error.message:'Не удалось подтвердить отправку. Корзина сохранена; повторите с теми же данными.');}
