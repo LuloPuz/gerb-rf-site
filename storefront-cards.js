@@ -83,7 +83,7 @@ const href=preview?'/'+productUrl(p.sku)+(preview==='admin'?'&preview=admin':'&l
      }
     });sizes.append(b);
    }
-   const custom=node('a','Нужен другой размер?','custom-size-link');if(preview==='admin')custom.setAttribute('aria-disabled','true');else custom.href='offer.html';const scroll=node('div',undefined,'ds-size-scroll');
+   const custom=node('a','Нужен другой размер?','custom-size-link');if(preview==='admin')custom.setAttribute('aria-disabled','true');else custom.href='/individualnyj-zakaz/';const scroll=node('div',undefined,'ds-size-scroll');
    if(p.variants.length>1){
     const prev=node('button','‹','ds-size-arrow'),next=node('button','›','ds-size-arrow');
     prev.type=next.type='button';prev.setAttribute('aria-label','Предыдущие размеры');next.setAttribute('aria-label','Следующие размеры');
