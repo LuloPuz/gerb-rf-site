@@ -39,7 +39,7 @@ function renderProduct(p){
  // Preserve the server-rendered canonical title on public product pages.
  if(adminPreview||layoutCheck||!document.querySelector('link[rel="canonical"]'))document.title=p.title+' | Держава';
  $('[data-ds-crumb]').textContent=p.title;
- renderProductCard(p,{target:content,makePhoto:(id,alt)=>adminPreview?adminPhoto(id,alt):layoutCheck?legacyImage(id,alt):image(id,alt),bindPurchase:adminPreview?undefined:bindCart,backHref:adminPreview?'catalog.html?preview=admin':'products.html'+(layoutCheck?'?layout=check':'')});
+ renderProductCard(p,{target:content,makePhoto:(id,alt)=>adminPreview?adminPhoto(id,alt):layoutCheck?legacyImage(id,alt):image(id,alt),bindPurchase:adminPreview?undefined:bindCart,backHref:adminPreview?'/catalog/?preview=admin':'products.html'+(layoutCheck?'?layout=check':'')});
  showContent();
 }
 function validProduct(p,sku){
@@ -95,7 +95,7 @@ function previewNotice(path){
 }
 async function loadLayoutCheck(){
  try{
-  const doc=await staticPage('/catalog.html');
+  const doc=await staticPage('/catalog/');
   const data=[...doc.querySelectorAll('article.popular-card[data-product-card]')].map(card=>{
    const sku=card.querySelector('.popular-card-sku').textContent.replace(/\D/g,'');
    if(!skuOK(sku))throw Error();
@@ -106,7 +106,7 @@ async function loadLayoutCheck(){
     variants:[...card.querySelectorAll('[data-card-size]')].map(b=>({size:[b.querySelector('span')?.textContent,b.querySelector('small')?.textContent].filter(Boolean).join(' ').trim(),price:staticPrice(b.dataset.price)}))};
   });
   if(data.length!==18||new Set(data.map(p=>p.sku)).size!==18)throw Error();
-  if(kind==='list'){previewNotice('/catalog.html#popular');renderList(data,true);return;}
+  if(kind==='list'){previewNotice('/catalog/#popular');renderList(data,true);return;}
   const sku=new URLSearchParams(location.search).get('sku'),p=data.find(x=>x.sku===sku);
   if(!p){showStatus('Товар для сравнения не найден.');return;}
   const legacy=new URL(p.path,location.origin);legacy.search='?layout=check';
