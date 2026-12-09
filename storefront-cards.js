@@ -55,7 +55,7 @@ function bindCart(button,sku,selected,label){
 }
 
 export function renderCard(p,preview=false){
-const href=productUrl(p.sku)+(preview==='admin'?'&preview=admin':preview?'&layout=check':'');
+const href=preview?'/'+productUrl(p.sku)+(preview==='admin'?'&preview=admin':'&layout=check'):(typeof p.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)&&p.slug.endsWith('-'+p.sku)?'/product/'+p.slug+'/':'/'+productUrl(p.sku));
    const card=node('article',undefined,'popular-card');card.dataset.productCard='';card.dataset.popularCard='';card.dataset.dynamicCard='';card.dataset.category=p.category;card.dataset.group=p.category==='rf'?'rf':p.category==='city'&&/москв/i.test(p.title)?'moscow':p.category;card.dataset.search=productKeys(p);
    const hit=node('a',undefined,'popular-hit');hit.href=href;hit.setAttribute('aria-label','Открыть '+p.title);
    const media=node('div',undefined,'popular-media'),im=preview==='admin'?node('img'):preview?legacyImage(p.image,p.title):image(p.imageId,p.title);if(preview==='admin'){im.src='/api/admin/catalog/photo?id='+encodeURIComponent(p.imageId);im.alt=p.title;im.decoding='async';}im.loading='lazy';media.append(im);
