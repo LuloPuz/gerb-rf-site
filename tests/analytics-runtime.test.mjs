@@ -5,13 +5,13 @@ const source=await readFile(new URL('../analytics-runtime.js',import.meta.url),'
 const consent=await readFile(new URL('../analytics-consent.js',import.meta.url),'utf8');
 const core=await readFile(new URL('../analytics-core.js',import.meta.url),'utf8');
 const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
-const runtime=source.replace('./analytics-core.js?v=2',data(core)).replace('./analytics-consent.js?v=2',data(consent));
+const runtime=source.replace('./analytics-core.js?v=2',data(core)).replace(/\.\/analytics-consent\.js\?v=\d+/,data(consent));
 function node(tag){
  return {tag,children:[],dataset:{},listeners:{},hidden:false,setAttribute(){},append(...items){this.children.push(...items)},before(...items){this.beforeItems=items},addEventListener(name,fn){this.listeners[name]=fn},scrollIntoView(){}};
 }
 test('runtime loads tag only on opt-in and sets official opt-out flag when revoked',async()=>{
  const head=node('head'),main=node('main'),footer=node('footer'),body=node('body'),saved=new Map(),listeners={};
- globalThis.location=new URL('https://gerbrf.ru/catalog.html?etext=test-only&yclid=12345678901234567890&utm_source=yandex&utm_medium=cpc&utm_campaign=717086603&utm_content=1928866336933822121&utm_term=diagnostic');
+ globalThis.location=new URL('https://gerbrf.ru/catalog/?etext=test-only&yclid=12345678901234567890&utm_source=yandex&utm_medium=cpc&utm_campaign=717086603&utm_content=1928866336933822121&utm_term=diagnostic');
  globalThis.document={head,body,referrer:'',createElement:node,querySelector:s=>s==='main'?main:s==='footer'?footer:head.children.find(n=>n.dataset.derzhavaMetrika)};
  globalThis.window={localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},addEventListener:(k,fn)=>listeners[k]=fn};
  try{
