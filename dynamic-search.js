@@ -12,7 +12,7 @@ export function publicSearchPages(data){
  const pages=data.products.map(p=>{
   if(!p||!skuOK(p.sku)||seen.has(p.sku)||typeof p.title!=='string'||!p.title||typeof p.finish!=='string'||!Object.hasOwn(categoryNames,p.category)||!uuidOK(p.imageId)||!Number.isSafeInteger(p.priceFrom)||p.priceFrom<1||p.priceFrom>100000000)throw Error('Invalid public product');
   seen.add(p.sku);
-  return {title:p.title,meta:[p.finish,'арт. '+p.sku].filter(Boolean).join(' · '),keys:productKeys(p),url:'product.html?sku='+p.sku,photo:'/api/catalog/photo?id='+p.imageId,dynamic:true};
+  return {title:p.title,meta:[p.finish,'арт. '+p.sku].filter(Boolean).join(' · '),keys:productKeys(p),url:typeof p.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)&&p.slug.endsWith('-'+p.sku)?'/product/'+p.slug+'/':'/product.html?sku='+p.sku,photo:'/api/catalog/photo?id='+p.imageId,dynamic:true};
  });
  return {published:data.published,pages};
 }
