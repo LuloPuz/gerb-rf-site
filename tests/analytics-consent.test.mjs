@@ -29,3 +29,5 @@ test('Direct identifiers survive while opaque etext and unreviewed parameters ar
  assert.equal(u.searchParams.has('email'),false);
  assert.equal(new URL(safePageUrl('https://gerbrf.ru/?utm_term=123456789012')).searchParams.has('utm_term'),false);
 });
+
+test('permanent public paths preserve privacy',()=>{for(const p of ['/catalog/','/catalog/gerb-rf/','/catalog/gerb-moskvy/','/catalog/regiony/','/catalog/vedomstva/','/individualnyj-zakaz/','/product/gerb-rf-1009/'])assert.equal(isPublicPage('https://gerbrf.ru'+p),true);assert.equal(isPublicPage('https://gerbrf.ru/product/private/'),false);assert.equal(safePageUrl('https://gerbrf.ru/product/gerb-rf-1009/?email=private'),'https://gerbrf.ru/product/gerb-rf-1009/');});
