@@ -102,7 +102,7 @@ async function loadLayoutCheck(){
    return {sku,title:card.querySelector('h3').textContent.trim(),finish:[...card.querySelectorAll('.popular-chip')].map(x=>x.textContent.trim()).join(' · '),
     category:card.dataset.group==='moscow'?'city':'rf',priceFrom:Math.min(...[...card.querySelectorAll('[data-card-size]')].map(b=>staticPrice(b.dataset.price))),
     fields:[...card.querySelectorAll('.popular-specs > div:not(.popular-spec-size)')].map(row=>[row.querySelector('dt').textContent.trim(),row.querySelector('dd').textContent.trim()]),
-    image:legacyUrl(card.querySelector('.popular-media img').getAttribute('src')),path:legacyUrl(card.querySelector('.popular-hit').getAttribute('href'),true),
+    image:legacyUrl(card.querySelector('.popular-media img').getAttribute('src')),path:legacyUrl(card.querySelector('.popular-hit').dataset.legacyPath||card.querySelector('.popular-hit').getAttribute('href'),true),
     variants:[...card.querySelectorAll('[data-card-size]')].map(b=>({size:[b.querySelector('span')?.textContent,b.querySelector('small')?.textContent].filter(Boolean).join(' ').trim(),price:staticPrice(b.dataset.price)}))};
   });
   if(data.length!==18||new Set(data.map(p=>p.sku)).size!==18)throw Error();
