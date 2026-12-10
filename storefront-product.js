@@ -2,7 +2,7 @@
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);if(cls)el.className=cls;return el;};
 const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
 const categories={rf:'Гербы РФ',region:'Гербы субъектов РФ',city:'Гербы городов РФ',department:'Эмблемы ведомств'};
-export function renderProductCard(p,{target,makePhoto,preview=false,bindPurchase,backHref='products.html',zoomRoot=document.body}){
+export function renderProductCard(p,{target,makePhoto,preview=false,bindPurchase,backHref='/catalog/',zoomRoot=document.body}){
  const layout=node('div',undefined,'final-product-grid ds-product-grid'),gallery=node('div',undefined,'final-product-gallery'),main=node('button',undefined,'final-product-main ds-image-main'),thumbs=node('div',undefined,'final-product-thumbs ds-thumbs');
  main.type='button';main.setAttribute('aria-label','Увеличить изображение');
  let selectedPhoto=p.photos[0]?.id;
