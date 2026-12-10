@@ -1,6 +1,6 @@
 export const CONSENT_KEY='derzhava.analytics.consent.v1';
 export const CONSENT_TTL=180*24*60*60*1000;
-const pages=new Set(['/','/index.html','/catalog.html','/product.html','/cart.html','/offer.html','/gerb-rf.html','/gerb-moskvy.html','/gerby-subektov-rf.html','/emblemy-vedomstv-rf.html','/products.html','/payment-delivery.html','/privacy.html']);
+const pages=new Set(['/','/index.html','/catalog.html','/product.html','/cart.html','/offer.html','/gerb-rf.html','/gerb-moskvy.html','/gerby-subektov-rf.html','/emblemy-vedomstv-rf.html','/products.html','/payment-delivery.html','/payment-delivery/','/privacy.html']);
 export function isPublicPage(url){
  try{const u=new URL(url);return u.origin==='https://gerbrf.ru'&&(pages.has(u.pathname)||['/catalog/','/catalog/gerb-rf/','/catalog/gerb-moskvy/','/catalog/regiony/','/catalog/vedomstva/','/individualnyj-zakaz/'].includes(u.pathname)||/^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9]{4}\/$/.test(u.pathname))}catch{return false}
 }
