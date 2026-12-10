@@ -39,7 +39,7 @@ function renderProduct(p){
  // Preserve the server-rendered canonical title on public product pages.
  if(adminPreview||layoutCheck||!document.querySelector('link[rel="canonical"]'))document.title=p.title+' | Держава';
  $('[data-ds-crumb]').textContent=p.title;
- renderProductCard(p,{target:content,makePhoto:(id,alt)=>adminPreview?adminPhoto(id,alt):layoutCheck?legacyImage(id,alt):image(id,alt),bindPurchase:adminPreview?undefined:bindCart,backHref:adminPreview?'/catalog/?preview=admin':'products.html'+(layoutCheck?'?layout=check':'')});
+ renderProductCard(p,{target:content,makePhoto:(id,alt)=>adminPreview?adminPhoto(id,alt):layoutCheck?legacyImage(id,alt):image(id,alt),bindPurchase:adminPreview?undefined:bindCart,backHref:adminPreview?'/catalog/?preview=admin':'/catalog/'+(layoutCheck?'?layout=check':'')});
  showContent();
 }
 function validProduct(p,sku){
