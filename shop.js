@@ -220,7 +220,7 @@
       let dialog=document.querySelector('[data-quote-unavailable]');
       if(!dialog){
         dialog=document.createElement('dialog');dialog.className='custom-size-dialog';dialog.dataset.quoteUnavailable='';
-        dialog.innerHTML='<div class="custom-size-head"><div><p class="custom-size-kicker">ИНДИВИДУАЛЬНЫЙ РАЗМЕР</p><h2>Запросить расчёт</h2></div><button type="button" class="custom-size-close" aria-label="Закрыть">×</button></div><div class="custom-size-product" data-quote-product></div><p class="custom-size-note">Онлайн-запрос индивидуального размера пока не подключён. Для расчёта обратитесь к менеджеру.</p><a class="custom-size-submit" href="payment-delivery.html#contacts">Контакты менеджера</a>';
+        dialog.innerHTML='<div class="custom-size-head"><div><p class="custom-size-kicker">ИНДИВИДУАЛЬНЫЙ РАЗМЕР</p><h2>Запросить расчёт</h2></div><button type="button" class="custom-size-close" aria-label="Закрыть">×</button></div><div class="custom-size-product" data-quote-product></div><p class="custom-size-note">Онлайн-запрос индивидуального размера пока не подключён. Для расчёта обратитесь к менеджеру.</p><a class="custom-size-submit" href="/payment-delivery/#contacts">Контакты менеджера</a>';
         document.body.append(dialog);dialog.querySelector('.custom-size-close').addEventListener('click',()=>dialog.close());
       }
       dialog.querySelector('[data-quote-product]').textContent=[item?.title,item?.sku?'Арт. '+item.sku:'',item?.finish].filter(Boolean).join(' · ');
