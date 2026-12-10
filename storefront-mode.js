@@ -39,5 +39,5 @@
  };
  const path=location.pathname.split('/').pop();
  if(Object.hasOwn(skuByPath,path)){location.replace('/product.html?sku='+skuByPath[path]);return;}
- if(Object.hasOwn(groups,path)){location.replace('/catalog.html?q='+encodeURIComponent(groups[path]));}
+ if(Object.hasOwn(groups,path)){location.replace('/catalog/?q='+encodeURIComponent(groups[path]));}
 })();
