@@ -704,7 +704,7 @@
       const section=node('div','customer-payment-bank');
       section.append(node('strong','','Оплата по счёту'),node('p','server-order-meta',text));
       const link=node('a','customer-payment-secondary','Связаться с менеджером');
-      link.href='payment-delivery.html#contacts';section.append(link);return section;
+      link.href='/payment-delivery/#contacts';section.append(link);return section;
     }
     function field(label,value){
       const el=node('div','customer-payment-field');
@@ -880,7 +880,7 @@
     const actions=node('div','order-customer-actions'),copy=node('button','account-signout','Копировать номер'),contact=node('a','account-signout','Связаться по заказу');copy.type='button';
     const feedback=node('span','server-order-meta','');feedback.setAttribute('role','status');
     copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(String(o.number).padStart(6,'0'));feedback.textContent='Номер скопирован';}catch{feedback.textContent='Номер: '+String(o.number).padStart(6,'0');}});
-    contact.href='payment-delivery.html#contacts';actions.append(copy,contact,feedback);card.append(actions);
+    contact.href='/payment-delivery/#contacts';actions.append(copy,contact,feedback);card.append(actions);
     return card;
   }
   async function loadOrders(more=false){
