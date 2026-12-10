@@ -43,7 +43,7 @@
   const isHome=['/','/index.html'].includes(location.pathname);
   nav.setAttribute('aria-label','Основная навигация');
   if(!header.hasAttribute('data-static-header')) nav.innerHTML=
-    '<a href="payment-delivery.html#contacts">Контакты</a>';
+    '<a href="/payment-delivery/#contacts">Контакты</a>';
   nav.querySelectorAll('a[href="#production"],a[href="index.html#production"],a[href="./#production"]').forEach(a=>a.remove());
 
   const footer=document.querySelector('.site-footer');
@@ -110,7 +110,7 @@
 
     '</nav>'+
     '<section class="site-quick-contact" aria-label="Связаться с нами">'+
-      '<div class="sq-contact-head"><strong>Связаться с нами</strong><a href="payment-delivery.html#contacts">Все контакты</a></div>'+
+      '<div class="sq-contact-head"><strong>Связаться с нами</strong><a href="/payment-delivery/#contacts">Все контакты</a></div>'+
       '<div class="sq-contact-row"><a class="sq-phone" href="tel:+79858255196"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.6 2.1L8.9 10.8a16 16 0 0 0 4.3 4.3l1.2-1.2a2 2 0 0 1 2.1-.6l2.8.6a2 2 0 0 1 1.7 2z"/></svg><span>+7 (985) 825-51-96</span></a><button type="button" class="contact-copy" data-copy-contact="+79858255196" aria-label="Скопировать телефон" title="Скопировать телефон"><svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="contact-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="contact-copy-feedback" role="status"></span></button></div>'+
       '<div class="sq-contact-row"><a class="sq-email" href="mailto:primesandal@yandex.ru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>primesandal@yandex.ru</span></a><button type="button" class="contact-copy" data-copy-contact="primesandal@yandex.ru" aria-label="Скопировать почту" title="Скопировать почту"><svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="contact-copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="contact-copy-feedback" role="status"></span></button></div>'+
       '<div class="sq-messenger-grid">'+
