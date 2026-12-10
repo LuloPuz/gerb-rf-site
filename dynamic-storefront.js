@@ -95,7 +95,7 @@ function previewNotice(path){
 }
 async function loadLayoutCheck(){
  try{
-  const doc=await staticPage('/catalog/');
+  const doc=await staticPage('/catalog/?layout=check');
   const data=[...doc.querySelectorAll('article.popular-card[data-product-card]')].map(card=>{
    const sku=card.querySelector('.popular-card-sku').textContent.replace(/\D/g,'');
    if(!skuOK(sku))throw Error();
