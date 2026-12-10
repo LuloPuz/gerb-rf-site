@@ -265,7 +265,7 @@
     const items=cart();
 
     if(!items.length){
-      list.innerHTML='<div class="cart-empty"><span class="cart-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><strong>Корзина пуста</strong><p>Выберите изделие в каталоге и добавьте его в корзину.</p><a class="button button-gold" href="/catalog/">Перейти в каталог</a><a class="cart-empty-link" href="offer.html">Нужен другой герб? Получить предложение</a></div>';
+      list.innerHTML='<div class="cart-empty"><span class="cart-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><strong>Корзина пуста</strong><p>Выберите изделие в каталоге и добавьте его в корзину.</p><a class="button button-gold" href="/catalog/">Перейти в каталог</a><a class="cart-empty-link" href="/individualnyj-zakaz/">Нужен другой герб? Получить предложение</a></div>';
       summary.innerHTML='<h2>Ваш заказ</h2><div class="summary-row"><span>Товаров</span><strong>0</strong></div><div class="summary-total"><span>Итого</span><strong>0 ₽</strong></div><a class="cart-continue-button" href="/catalog/">Продолжить покупки</a>';
       if(checkout) checkout.hidden=true;
       return;

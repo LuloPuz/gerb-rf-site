@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gerbrf.ru/</loc></url>
-  <url><loc>https://gerbrf.ru/catalog.html</loc></url>
-  <url><loc>https://gerbrf.ru/gerb-rf.html</loc></url>
-  <url><loc>https://gerbrf.ru/gerb-moskvy.html</loc></url>
-  <url><loc>https://gerbrf.ru/gerby-subektov-rf.html</loc></url>
-  <url><loc>https://gerbrf.ru/emblemy-vedomstv-rf.html</loc></url>
-  <url><loc>https://gerbrf.ru/offer.html</loc></url>
+  <url><loc>https://gerbrf.ru/catalog/</loc></url>
+  <url><loc>https://gerbrf.ru/catalog/gerb-rf/</loc></url>
+  <url><loc>https://gerbrf.ru/catalog/gerb-moskvy/</loc></url>
+  <url><loc>https://gerbrf.ru/catalog/regiony/</loc></url>
+  <url><loc>https://gerbrf.ru/catalog/vedomstva/</loc></url>
+  <url><loc>https://gerbrf.ru/individualnyj-zakaz/</loc></url>
   <url><loc>https://gerbrf.ru/payment-delivery/</loc></url>
 </urlset>

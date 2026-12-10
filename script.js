@@ -44,7 +44,7 @@
   nav.setAttribute('aria-label','Основная навигация');
   if(!header.hasAttribute('data-static-header')) nav.innerHTML=
     '<a href="/payment-delivery/#contacts">Контакты</a>';
-  nav.querySelectorAll('a[href="#production"],a[href="index.html#production"],a[href="./#production"]').forEach(a=>a.remove());
+  nav.querySelectorAll('a[href="#production"],a[href="index.html#production"],a[href="./#production"],a[href="/#production"]').forEach(a=>a.remove());
 
   const footer=document.querySelector('.site-footer');
   if(footer && !footer.id) footer.id='contacts';
@@ -274,7 +274,7 @@
 })();
 
 // Route Moscow links to the Moscow catalog page.
-document.querySelectorAll('a[href="index.html#moscow"], a[href="./#moscow"], a[href="#moscow"]').forEach(link => {
+document.querySelectorAll('a[href="index.html#moscow"], a[href="./#moscow"], a[href="/#moscow"], a[href="#moscow"]').forEach(link => {
   link.setAttribute('href', '/catalog/gerb-moskvy/');
 });
 

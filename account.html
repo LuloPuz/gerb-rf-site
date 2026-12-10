@@ -284,8 +284,8 @@
 <header class="site-header"><div class="container header-inner" data-static-header>
 <a class="brand" href="./"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></a>
 <button class="site-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="siteQuickMenu"><span class="site-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="site-menu-label">Меню</span></button>
-<div class="header-site-search" data-header-site-search data-site-search><div class="home-search-ui"><form class="home-search-form" data-site-search-form role="search" action="catalog.html" method="get"><span class="home-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg></span><input class="home-search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Поиск: Герб России, Москва, МВД…" aria-label="Поиск по сайту" data-site-search-input><button class="home-search-submit" type="submit">Найти</button></form><div class="home-search-results" data-site-search-results hidden></div></div></div>
-<nav class="main-nav" aria-label="Основная навигация"><a href="./#production">Производство</a><a href="payment-delivery.html#contacts">Контакты</a></nav>
+<div class="header-site-search" data-header-site-search data-site-search><div class="home-search-ui"><form class="home-search-form" data-site-search-form role="search" action="/catalog/" method="get"><span class="home-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" focusable="false" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg></span><input class="home-search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Поиск: Герб России, Москва, МВД…" aria-label="Поиск по сайту" data-site-search-input><button class="home-search-submit" type="submit">Найти</button></form><div class="home-search-results" data-site-search-results hidden></div></div></div>
+<nav class="main-nav" aria-label="Основная навигация"><a href="./#production">Производство</a><a href="/payment-delivery/#contacts">Контакты</a></nav>
 <div class="shop-header-actions"><a class="shop-header-link shop-account-link" href="account.html" aria-label="Личный кабинет" title="Личный кабинет"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.6-4 2.8-6 6.5-6s5.9 2 6.5 6"></path></svg><span class="shop-header-label">Кабинет</span></a><a class="shop-header-link shop-cart-link" data-cart-link href="cart.html" aria-label="Корзина" title="Корзина"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20.5 8H6.2"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg><span class="shop-header-label">Корзина</span><span class="shop-cart-count" data-cart-count data-empty="true">0</span></a></div>
 </div></header>
 
@@ -318,7 +318,7 @@
         <div class="account-first-order">
           <strong>Ещё нет заказов?</strong>
           <p>Выберите изделие в каталоге и оформите заказ. Для входа используйте указанную при оформлении почту.</p>
-          <a href="catalog.html">Перейти в каталог <span aria-hidden="true">→</span></a>
+          <a href="/catalog/">Перейти в каталог <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="account-login-card">
@@ -359,7 +359,7 @@
       <section class="receipt-details" data-guest-details hidden aria-labelledby="guest-details-title">
         <h2 id="guest-details-title">Детали заказа</h2>
         <div data-guest-receipt-card></div>
-        <a class="receipt-back-link" href="catalog.html">Продолжить покупки <span aria-hidden="true">→</span></a>
+        <a class="receipt-back-link" href="/catalog/">Продолжить покупки <span aria-hidden="true">→</span></a>
       </section>
     </section>
     <section class="account-dashboard" data-server-dashboard hidden>
@@ -382,14 +382,14 @@
           <section class="account-panel" data-server-panel="orders">
             <div class="account-panel-heading">
               <div><h2>Заказы</h2><p class="account-panel-lead">История и статусы заказов.</p></div>
-              <a class="account-catalog-link" href="catalog.html">Перейти в каталог →</a>
+              <a class="account-catalog-link" href="/catalog/">Перейти в каталог →</a>
             </div>
             <div class="orders-tools"><button type="button" class="account-signout" data-orders-refresh>Обновить заказы</button></div><p data-orders-status class="account-panel-lead" role="status">Загружаем заказы…</p><div data-orders-list></div><button type="button" class="account-signout" data-orders-more hidden>Показать ещё</button><button type="button" class="account-signout" data-orders-retry hidden>Повторить загрузку</button>
           </section>
           <section class="account-panel" data-server-panel="calculations" hidden>
             <div class="account-panel-heading">
               <div><h2>Расчётные заказы</h2><p class="account-panel-lead">Индивидуальные размеры и запросы предложений.</p></div>
-              <a class="account-catalog-link" href="offer.html">Получить предложение →</a>
+              <a class="account-catalog-link" href="/individualnyj-zakaz/">Получить предложение →</a>
             </div>
             <div class="orders-tools"><button type="button" class="account-signout" data-calculations-refresh>Обновить заявки</button></div>
             <p data-calculations-status class="account-panel-lead" role="status">Загружаем заявки…</p>
@@ -400,8 +400,8 @@
           <section class="account-panel" data-server-panel="overview" hidden>
             <h2>Обзор</h2><p class="account-panel-lead">Управляйте заказами и данными в одном месте.</p>
             <div class="account-overview-grid">
-              <a class="account-overview-card" href="catalog.html"><span>Каталог</span><strong>Выбрать изделие</strong><small>Гербы и государственная символика</small><span aria-hidden="true">→</span></a>
-              <a class="account-overview-card" href="offer.html"><span>Индивидуальный заказ</span><strong>Получить предложение</strong><small>Расчёт стоимости по вашим размерам</small><span aria-hidden="true">→</span></a>
+              <a class="account-overview-card" href="/catalog/"><span>Каталог</span><strong>Выбрать изделие</strong><small>Гербы и государственная символика</small><span aria-hidden="true">→</span></a>
+              <a class="account-overview-card" href="/individualnyj-zakaz/"><span>Индивидуальный заказ</span><strong>Получить предложение</strong><small>Расчёт стоимости по вашим размерам</small><span aria-hidden="true">→</span></a>
               <a class="account-overview-card" href="cart.html"><span>Покупки</span><strong>Открыть корзину</strong><small>Выбранные изделия</small><span aria-hidden="true">→</span></a>
             </div>
           </section>
@@ -450,7 +450,7 @@
   </div>
 </main>
 
-<footer class="site-footer"><div class="container footer-grid"><div class="brand footer-brand"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></div><div><h3>Каталог</h3><a href="catalog.html">Весь каталог</a><a href="gerb-rf.html">Герб РФ</a><a href="gerb-moskvy.html">Герб Москвы</a></div><div><h3>Покупателям</h3><a href="payment-delivery.html#payment">Оплата</a><a href="payment-delivery.html#delivery">Доставка</a><a href="payment-delivery.html#contacts">Контакты</a><a href="privacy.html">Политика обработки данных</a><a href="sale-terms.html">Условия продажи и возврата</a><a href="account.html">Личный кабинет</a><a href="cart.html">Корзина</a></div></div><div class="container legal-line"><span>© <span id="year"></span> Держава</span><span>Сайт не является официальным сайтом государственного органа.</span></div></footer>
+<footer class="site-footer"><div class="container footer-grid"><div class="brand footer-brand"><span><strong>ДЕРЖАВА</strong><small>Государственная и муниципальная символика</small></span></div><div><h3>Каталог</h3><a href="/catalog/">Весь каталог</a><a href="/catalog/gerb-rf/">Герб РФ</a><a href="/catalog/gerb-moskvy/">Герб Москвы</a></div><div><h3>Покупателям</h3><a href="/payment-delivery/#payment">Оплата</a><a href="/payment-delivery/#delivery">Доставка</a><a href="/payment-delivery/#contacts">Контакты</a><a href="privacy.html">Политика обработки данных</a><a href="sale-terms.html">Условия продажи и возврата</a><a href="account.html">Личный кабинет</a><a href="cart.html">Корзина</a></div></div><div class="container legal-line"><span>© <span id="year"></span> Держава</span><span>Сайт не является официальным сайтом государственного органа.</span></div></footer>
 <dialog class="account-withdrawal-dialog" data-withdrawal-dialog aria-labelledby="withdrawal-title">
   <h2 id="withdrawal-title">Отозвать согласие?</h2>
   <p>Доступ к личному кабинету будет закрыт на всех устройствах. Оператор обработает запрос и прекратит обработку данных на основании согласия. Данные, необходимые по договору или закону, могут сохраняться.</p>
